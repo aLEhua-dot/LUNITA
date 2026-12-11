@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lunita_bg">#FFF5F8</color>
+    <color name="lunita_pink">#F472A8</color>
+    <color name="lunita_icon_bg">#FFD1E3</color>
+    <style name="LunitaTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lunita_bg</item>
+        <item name="android:statusBarColor">@color/lunita_bg</item>
+        <item name="android:navigationBarColor">@color/lunita_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/lunita_pink</item>
+    </style>
+</resources>

@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFE8F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lunita">
+<title>Lunita 🎀 Diario Lunar</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Poppins';src:url(fonts/Poppins-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Poppins';src:url(fonts/Poppins-Medium.ttf) format('truetype');font-weight:500 600;font-display:swap}
+@font-face{font-family:'Poppins';src:url(fonts/Poppins-Bold.ttf) format('truetype');font-weight:700 800;font-display:swap}
+@font-face{font-family:'LunitaScript';src:url(fonts/Pacifico-Regular.ttf) format('truetype');font-display:swap}
+:root{
+  --bg:#FFF5F8;
+  --dot1:#F8C8DC;
+  --dot2:#FDE2EC;
+  --card:rgba(255,255,255,0.92);
+  --card-border:#FFE0EC;
+  --ink:#5A2A42;
+  --mut:#A6728B;
+  --pk:#F472A8;
+  --pk-deep:#D94B87;
+  --pk2:#FFD1E3;
+  --pkbg:#FFF0F5;
+  --cream:#FFFDF9;
+  --co:#F26A8D;
+  --cobg:#FFE5EC;
+  --mi:#48BFA8;
+  --mibg:#E0F7F2;
+  --la:#A385FF;
+  --labg:#F1ECFF;
+  --pe:#F59E6C;
+  --pebg:#FFF0E5;
+  --gold:#E6B87D;
+  --line:#F7D6E4;
+  --sh:0 10px 28px rgba(244,114,168,0.14);
+}
+/* Tonos de color elegibles */
+:root[data-tone="lavanda"]{--bg:#FAF6FF;--dot1:#DCCBFF;--dot2:#EEE6FF;--card-border:#E6DAFF;--pk:#A77BFF;--pk-deep:#7B4FE0;--pk2:#DCCBFF;--pkbg:#F4EEFF;--cream:#FDFBFF;--line:#E6DAFF;--sh:0 10px 28px rgba(140,100,240,.16)}
+:root[data-tone="durazno"]{--bg:#FFF7F1;--dot1:#FFD2B8;--dot2:#FFE6D6;--card-border:#FFDCC7;--pk:#FF9466;--pk-deep:#E86A3A;--pk2:#FFD2B8;--pkbg:#FFF0E6;--cream:#FFFCF9;--line:#FFDCC7;--sh:0 10px 28px rgba(240,130,80,.16)}
+:root[data-tone="fresa"]{--bg:#FFF4F5;--dot1:#FFC0C8;--dot2:#FFE0E4;--card-border:#FFD3D9;--pk:#F2546E;--pk-deep:#C9304D;--pk2:#FFC0C8;--pkbg:#FFECEF;--cream:#FFFBFB;--line:#FFD3D9;--sh:0 10px 28px rgba(230,70,100,.16)}
+:root[data-tone="menta"]{--bg:#F3FCF9;--dot1:#BFEFE2;--dot2:#DDF7F0;--card-border:#CDEFE6;--pk:#2FBF9E;--pk-deep:#178A71;--pk2:#BFEFE2;--pkbg:#E6F8F3;--cream:#FAFFFD;--line:#CDEFE6;--sh:0 10px 28px rgba(40,170,140,.16)}
+/* Atardecer Coquette (17:00 - 19:59) */
+:root[data-sky="sunset"]{
+  --bg:#FFF1EB;
+  --dot1:#F9C4B8;
+  --dot2:#FDE0D9;
+  --card:rgba(255,250,247,0.92);
+  --card-border:#FFD6C9;
+  --pkbg:#FFE8E3;
+  --cream:#FFFBF8;
+  --sh:0 10px 28px rgba(245,130,110,0.16);
+}
+/* Noche Lunar Coquette (20:00 - 05:59) */
+:root[data-sky="night"]{
+  --bg:#241422;
+  --dot1:#4A2643;
+  --dot2:#331A2F;
+  --card:rgba(49,27,45,0.90);
+  --card-border:#593150;
+  --ink:#FFEAF3;
+  --mut:#D4A5BC;
+  --pk:#FF85B8;
+  --pk-deep:#FF9EC6;
+  --pk2:#7A375B;
+  --pkbg:#3E2038;
+  --cream:#381D33;
+  --cobg:#4D2231;
+  --mibg:#1B3D38;
+  --labg:#30254F;
+  --pebg:#4A2E22;
+  --line:#593150;
+  --sh:0 12px 30px rgba(0,0,0,0.38);
+}
+
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(var(--dot1) 1.3px, transparent 1.3px),
+    radial-gradient(var(--dot2) 1.3px, var(--bg) 1.3px);
+  background-size:36px 36px;
+  background-position:0 0, 18px 18px;
+  color:var(--ink);
+  font:500 15px/1.55 'Poppins',system-ui,sans-serif;
+  overflow-x:clip;
+  transition:background-color .4s ease, color .3s ease;
+}
+h1,h2,h3,.fd{
+  font-family:'Poppins',system-ui,sans-serif;
+  font-weight:700;
+  line-height:1.2;
+  margin:0;
+  letter-spacing:-0.01em;
+}
+h1,.script{font-family:'LunitaScript','Pacifico','Poppins',cursive;font-weight:400;letter-spacing:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background .2s}
+button:active{transform:scale(0.95)}
+:focus-visible{outline:2.5px dashed var(--pk);outline-offset:3px}
+
+/* Animaciones Coquette */
+@keyframes breathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.025) translateY(-2px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(0.08)}}
+@keyframes sparkle{0%,100%{opacity:.2;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(18deg)}}
+@keyframes popHeart{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-55px) scale(1.3)}}
+@keyframes ribbonWave{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+
+.chibi-wrap{position:relative;display:block;width:100%;cursor:pointer;user-select:none}
+.chibi-wrap>svg{display:block;width:100%;height:auto;overflow:visible}
+.chibi-body{animation:breathe 3.6s ease-in-out infinite;transform-origin:bottom center}
+.chibi-eyes{animation:blink 4.5s infinite;transform-origin:center 113px}
+.chibi-bow{animation:ribbonWave 3s ease-in-out infinite;transform-origin:138px 52px}
+.sparkle-dot{animation:sparkle 2.8s ease-in-out infinite}
+.float-heart{position:absolute;pointer-events:none;font-size:20px;animation:popHeart 1.1s ease-out forwards;z-index:10}
+
+#app{
+  max-width:460px;
+  margin:0 auto;
+  min-height:100vh;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(115px + env(safe-area-inset-bottom));
+}
+
+/* Encabezado coquette */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.top h1{font-size:27px;color:var(--pk-deep)}
+.top .sub{font-size:13px;color:var(--mut);font-weight:700;display:flex;align-items:center;gap:6px}
+.sky-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--card-border);font-size:11.5px;font-weight:700;color:var(--pk-deep);box-shadow:var(--sh)}
+
+/* Tarjetas estilo carta/encaje */
+.card{
+  background:var(--card);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-radius:26px;
+  padding:18px;
+  box-shadow:var(--sh);
+  border:1.5px solid var(--card-border);
+  margin-bottom:14px;
+  position:relative;
+}
+.card.lace::after{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border-radius:21px;
+  border:1px dashed rgba(244,114,168,0.3);
+  pointer-events:none;
+}
+.card h2{font-size:19px;margin-bottom:8px;color:var(--ink)}
+.mut{color:var(--mut)}.sm{font-size:13px}
+
+/* Botones coquette */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:46px;padding:0 20px;border-radius:999px;
+  background:linear-gradient(135deg,var(--pk),var(--pk-deep));
+  color:#fff;font-weight:700;
+  box-shadow:0 6px 18px color-mix(in srgb,var(--pk) 40%,transparent), inset 0 1px 1px rgba(255,255,255,0.5);
+  border:1.5px solid color-mix(in srgb,var(--pk) 60%,#fff);
+}
+.btn.soft{
+  background:var(--cream);
+  color:var(--pk-deep);
+  box-shadow:0 4px 12px rgba(244,114,168,0.1);
+  border:1.5px solid var(--card-border);
+}
+.btn.w{width:100%}.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 14px;border-radius:999px;
+  font-size:12.5px;font-weight:700;
+  background:var(--pkbg);
+  border:1px solid var(--card-border);
+}
+
+/* Barra de navegación flotante */
+nav.bar{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  width:min(440px,calc(100% - 24px));
+  background:var(--card);
+  backdrop-filter:blur(12px);
+  border-radius:30px;
+  border:1.5px solid var(--card-border);
+  box-shadow:0 12px 32px rgba(244,114,168,0.22);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px;z-index:20;
+}
+nav.bar button{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 0;font-size:11px;font-weight:700;
+  color:var(--mut);border-radius:22px;min-height:52px;
+}
+nav.bar button.on{color:var(--pk-deep);background:var(--pkbg)}
+nav.bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.bar .plus{
+  background:linear-gradient(135deg,var(--pk),var(--pk-deep));
+  color:#fff;width:58px;height:58px;border-radius:50%;
+  margin:-24px auto 0;
+  box-shadow:0 8px 22px rgba(232,74,138,0.45);
+  border:3px solid #FFF;
+  justify-content:center;
+}
+nav.bar .plus svg{width:28px;height:28px;stroke-width:2.4}
+
+/* Historias */
+.stories{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;margin:0 -16px 4px;padding-inline:16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.st{flex:none;width:72px;text-align:center;scroll-snap-align:start;font-size:11.5px;font-weight:700;color:var(--ink)}
+.st .ri{
+  width:66px;height:66px;border-radius:50%;padding:3px;
+  background:conic-gradient(#FF85B8,#C4A7FF,#7CE0CC,#FF85B8);
+  margin:0 auto 5px;
+  box-shadow:0 4px 12px rgba(244,114,168,0.2);
+}
+.st .ri>div{
+  width:100%;height:100%;border-radius:50%;
+  background:var(--cream);display:grid;place-items:center;
+  font-size:26px;border:2.5px solid var(--card);
+}
+.st.seen .ri{background:var(--line);box-shadow:none}
+
+/* Anillo Central */
+.hero{position:relative;display:grid;place-items:center;margin:2px 0 8px}
+.hero svg.ring{width:min(315px,85vw);height:auto;display:block;filter:drop-shadow(0 8px 20px rgba(244,114,168,0.18))}
+.hero .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 21%}
+.hero .big{font-family:'Poppins',sans-serif;font-weight:700;font-size:clamp(34px,10.5vw,48px);line-height:1.05;color:var(--pk-deep);margin:2px 0}
+.hero .lbl{font-weight:700;font-size:13.5px;color:var(--mut)}
+.hero .ph{margin-top:8px}
+
+/* Compañera Chibi */
+.buddy{display:flex;gap:10px;align-items:flex-end}
+.bubble{
+  position:relative;
+  background:var(--cream);
+  border:1.5px solid var(--card-border);
+  border-radius:22px 22px 22px 6px;
+  padding:12px 15px;
+  font-weight:700;font-size:14px;
+  margin-bottom:14px;
+  box-shadow:0 4px 14px rgba(244,114,168,0.08);
+  flex:1;
+}
+.bubble-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;font-size:11px;color:var(--pk-deep)}
+
+/* Guardarropa */
+.wardrobe-stage{
+  background:radial-gradient(circle at center, var(--pkbg), var(--cream));
+  border:1.5px dashed var(--pk);
+  border-radius:24px;
+  padding:16px;
+  text-align:center;
+  margin-bottom:14px;
+}
+.swatch{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:12px 8px;border-radius:20px;
+  background:var(--cream);border:1.5px solid var(--card-border);
+  font-size:12.5px;font-weight:700;text-align:center;
+}
+.swatch.on{border-color:var(--pk);background:var(--pkbg);color:var(--pk-deep);box-shadow:0 4px 12px rgba(244,114,168,0.2)}
+.swatch .ico{font-size:24px}
+
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mini>div{
+  background:var(--card);border-radius:20px;padding:12px 8px;
+  text-align:center;box-shadow:var(--sh);border:1.5px solid var(--card-border);
+}
+.mini b{display:block;font-family:'Poppins',sans-serif;font-size:21px;color:var(--pk-deep)}
+.mini span{font-size:11.5px;font-weight:700;color:var(--mut)}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.strip div{border-radius:14px;padding:6px 0;font-size:11px;font-weight:700}
+.strip b{display:block;font-size:15px}
+
+/* Calendario */
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-h button{width:42px;height:42px;border-radius:50%;background:var(--pkbg);border:1px solid var(--card-border);font-size:18px;font-weight:700;color:var(--pk-deep)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.cal .dw{font-size:11.5px;font-weight:700;color:var(--pk);padding:2px 0}
+.cal .d{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14.5px;position:relative}
+.cal .d.period{background:linear-gradient(135deg,#FF7A9C,#E84A7A);color:#fff;box-shadow:0 3px 8px rgba(232,74,122,0.3)}
+.cal .d.spot{box-shadow:inset 0 0 0 2px var(--co)}
+.cal .d.pred{box-shadow:inset 0 0 0 1.5px var(--co);background:repeating-linear-gradient(45deg,var(--cobg) 0 4px,transparent 4px 8px)}
+.cal .d.fert{background:var(--mibg);color:#1E7E6B}
+.cal .d.ov{background:var(--mi);color:#fff;box-shadow:0 3px 8px rgba(72,191,168,0.35)}
+.cal .d.preg{background:var(--pebg)}
+.cal .d.tod{outline:2.5px dashed var(--pk-deep);outline-offset:2px}
+.cal .d i{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--la)}
+.leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;font-weight:700;margin-top:14px}
+.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c)}
+
+/* Registro y chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;
+  padding:0 14px 0 6px;border-radius:999px;
+  background:var(--cream);font-weight:700;font-size:13.5px;
+  border:1.5px solid var(--card-border);
+}
+.chip .e{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pkbg);font-size:16px}
+.chip.on{background:var(--pkbg);border-color:var(--pk);color:var(--pk-deep);box-shadow:0 3px 10px rgba(244,114,168,0.18)}
+.chip.on .e{background:var(--card)}
+.sec h3{font-size:17px;margin:2px 0 10px;display:flex;align-items:center;gap:6px;color:var(--pk-deep)}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.fld label{font-weight:700}
+.fld input{width:110px;min-height:42px;border-radius:16px;border:1.5px solid var(--card-border);background:var(--cream);padding:0 10px;font-size:15.5px;text-align:right}
+.cnt{display:flex;align-items:center;gap:8px}.cnt button{width:38px;height:38px;border-radius:50%;background:var(--pkbg);border:1px solid var(--card-border);font-weight:700;font-size:18px;color:var(--pk-deep)}
+textarea{width:100%;min-height:85px;border-radius:18px;border:1.5px solid var(--card-border);background:var(--cream);padding:12px;font-size:15.5px}
+.dsw{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:999px;padding:5px;box-shadow:var(--sh);border:1.5px solid var(--card-border);margin-bottom:14px}
+.dsw button{width:42px;height:42px;border-radius:50%;background:var(--pkbg);font-weight:700;font-size:18px;color:var(--pk-deep)}
+
+/* Gráficos y Más */
+.bars .r{display:grid;grid-template-columns:8em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:13px;font-weight:700;margin:7px 0}
+.bars .t{height:13px;border-radius:99px;background:var(--pkbg);overflow:hidden}.bars .t i{display:block;height:100%;border-radius:99px;background:var(--c,var(--pk))}
+.bars .n{text-align:right;color:var(--pk-deep)}
+svg.ch{width:100%;height:auto;display:block}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{
+  background:var(--card);border-radius:24px;padding:15px;
+  box-shadow:var(--sh);border:1.5px solid var(--card-border);
+  text-align:left;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.tile .ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:23px;background:var(--b);border:1px solid rgba(255,255,255,0.5)}
+.tile b{font-family:'Poppins',sans-serif;font-weight:700;font-size:16.5px;color:var(--ink)}.tile small{color:var(--mut);font-weight:600;font-size:12px;line-height:1.3}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);border:1.5px solid var(--card-border);box-shadow:var(--sh);font-size:20px;font-weight:700;color:var(--pk-deep)}
+
+/* Chat, Historias, Modales */
+.msg{max-width:86%;padding:11px 15px;border-radius:22px;margin:8px 0;font-weight:600;font-size:14.5px;white-space:pre-line}
+.msg.bot{background:var(--card);border:1.5px solid var(--card-border);border-bottom-left-radius:6px;box-shadow:var(--sh)}
+.msg.me{background:linear-gradient(135deg,var(--pk),var(--pk-deep));color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.msg.urg{background:var(--cobg);border:2px solid var(--co)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opts .btn{justify-content:flex-start;text-align:left;min-height:46px;height:auto;padding:10px 18px}
+.lvl{border-left:5px solid var(--c);padding-left:14px;margin:12px 0}
+.art p{margin:0 0 12px}.art ul{padding-left:20px;margin:0 0 12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--pk-deep);margin-right:6px}
+.ovl{position:fixed;inset:0;z-index:50;display:none}
+.ovl.on{display:block}
+.story{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 22px 30px;color:#5A2A42}
+.story .pb{display:flex;gap:4px}.story .pb i{flex:1;height:4px;border-radius:4px;background:#fff8}.story .pb i b{display:block;height:100%;width:0;background:#fff;border-radius:4px}
+.story .x{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 24px);width:42px;height:42px;border-radius:50%;background:#fffc;font-size:18px;font-weight:700;z-index:2;color:var(--pk-deep)}
+.story .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;max-width:420px;margin:0 auto}
+.story h2{font-size:29px;color:#5A2A42}.story p{font-size:17px;font-weight:600;margin:0}
+.story .tapl,.story .tapr{position:absolute;top:80px;bottom:0;width:40%}.story .tapl{left:0}.story .tapr{right:0}
+.sheet{position:absolute;inset:0;background:rgba(40,15,30,0.45);backdrop-filter:blur(4px);display:grid;place-items:end center}
+.sheet>div{background:var(--cream);width:min(460px,100%);border-radius:30px 30px 0 0;border-top:2px solid var(--card-border);padding:22px 18px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:#5A2A42;color:#FFF5F8;padding:10px 20px;border-radius:999px;font-weight:700;font-size:13.5px;z-index:60;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 8px 20px rgba(90,42,66,0.25);border:1px solid #FF9EC6}
+.toast.on{opacity:1}
+#decor{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#decor span{position:absolute;opacity:.32;animation:floaty 10s ease-in-out infinite;font-size:18px}
+:root[data-sky="night"] #decor span{opacity:.45}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(10deg)}}
+#app{position:relative;z-index:1}
+.hello{display:flex;align-items:center;gap:8px}
+.hello h1{font-size:30px;line-height:1.25;padding-top:2px}
+.tone-dot{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.swatch.on .tone-dot{outline:3px solid var(--pk);outline-offset:2px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px dashed var(--line);font-weight:600}
+.tg{width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:left .2s}
+.tg.on{background:var(--pk)}.tg.on::after{left:25px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.breath{width:200px;height:200px;margin:20px auto;border-radius:50%;background:radial-gradient(circle,var(--pk2),var(--pk));box-shadow:0 0 30px rgba(244,114,168,0.4);display:grid;place-items:center;color:#fff;font-family:'Poppins',sans-serif;font-size:23px;transition:transform 4s ease-in-out}
+.ob{min-height:calc(100vh - 140px);display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+.ob input,.set input,.set select{width:100%;min-height:48px;border-radius:18px;border:1.5px solid var(--card-border);background:var(--cream);padding:0 14px;font-size:15.5px}
+.goal{display:flex;gap:12px;align-items:center;text-align:left;padding:15px;border-radius:24px;background:var(--card);border:2px solid var(--card-border);box-shadow:var(--sh);width:100%}
+.goal.on{border-color:var(--pk);background:var(--pkbg)}.goal .e{font-size:30px}
+.disc{background:var(--labg);border:1px dashed var(--la);border-radius:18px;padding:12px 14px;font-size:13px;font-weight:600}
+.pin{display:flex;gap:12px;justify-content:center;margin:14px 0}.pin i{width:16px;height:16px;border-radius:50%;border:2px solid var(--pk)}.pin i.f{background:var(--pk)}
+.kp{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center}.kp button{height:72px;border-radius:50%;background:var(--card);border:1.5px solid var(--card-border);box-shadow:var(--sh);font-family:'Poppins',sans-serif;font-size:25px;color:var(--pk-deep)}
+</style>
+</head>
+<body>
+
+<div id="decor" aria-hidden="true"></div>
+<div id="app" aria-live="polite"><p class="mut" style="text-align:center;margin-top:40vh">Preparando tu diario Lunita… 🎀</p></div>
+<nav class="bar" id="nav" hidden>
+ <button data-a="tab" data-v="hoy"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 1 0 9 9 7.5 7.5 0 0 1-9-9z"/></svg>Hoy</button>
+ <button data-a="tab" data-v="cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Calendario</button>
+ <button data-a="tab" data-v="log" aria-label="Registrar"><span class="plus" style="display:flex;align-items:center"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
+ <button data-a="tab" data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Análisis</button>
+ <button data-a="tab" data-v="mas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>Más</button>
+</nav>
+<div class="ovl" id="ovl"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ================= utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const K=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const P=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const dd=(a,b)=>Math.round((P(K(a))-P(K(b)))/864e5);
+const today=()=>P(K(new Date()));
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+const fmt=d=>`${d.getDate()} ${MES[d.getMonth()].slice(0,3)}`;
+const fmtL=d=>`${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}`;
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const wavg=a=>{if(!a.length)return 0;let s=0,w=0;a.forEach((x,i)=>{s+=x*(i+1);w+=i+1});return s/w};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+/* ================= app Android (puente nativo) ================= */
+const NAT=window.LunitaApp||null;
+function b64(data){
+  if(typeof data==='string')return btoa(unescape(encodeURIComponent(data)));
+  const u=new Uint8Array(data);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);
+}
+async function saveOut(filename,data,mime){
+  if(NAT){let r='error';try{r=NAT.saveFile(filename,b64(data),mime)}catch(e){}
+    if(r==='ok'){toast('Guardado en Descargas › Lunita 💾');return true}toast('No pude guardar el archivo 😢');return false}
+  try{if(window.claude&&claude.use){const dl=await claude.use('downloads');if(dl){await dl.save({filename,data});toast('Listo 💾');return true}}}
+  catch(e){if(e&&e.code==='declined')return false}
+  try{const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Descargado 💾');return true}
+  catch(e){return false}
+}
+function shareText(t){if(NAT){try{NAT.shareText(t);return}catch(e){}}copy(t)}
+
+/* ================= estado y guardado ================= */
+const LS='lunita_v1';
+let S={profile:null,logs:{},extra:{kicks:[],contr:[],seen:{}},ts:{}};
+try{const r=localStorage.getItem(LS);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.extra=Object.assign({kicks:[],contr:[],seen:{}},S.extra||{});S.ts=S.ts||{};
+let U={tab:'hoy',view:null,sel:K(today()),calM:null,editP:false,chat:null,art:null,locked:!!(S.profile&&S.profile.pin)};
+let CLOUD=null,UID=null,cloudState='local';const dirty=new Set();let saveT=null;
+const docOf=k=>'m-'+k.slice(0,7);
+
+/* ================= tema y fondo dinámico según hora ================= */
+function getSkyInfo(){
+  const mode=(S.profile&&S.profile.sky)||'auto';
+  if(mode!=='auto'){
+    return {
+      day:{id:'day',label:'☀️ Mañana dulce',meta:'#FFE8F0'},
+      sunset:{id:'sunset',label:'🌅 Atardecer',meta:'#FFE5DC'},
+      night:{id:'night',label:'🌙 Noche lunar',meta:'#241422'}
+    }[mode]||{id:'day',label:'☀️ Mañana dulce',meta:'#FFE8F0'};
+  }
+  const h=new Date().getHours();
+  if(h>=6&&h<17)return {id:'day',label:'☀️ Día rosado',meta:'#FFE8F0'};
+  if(h>=17&&h<20)return {id:'sunset',label:'🌅 Atardecer',meta:'#FFE5DC'};
+  return {id:'night',label:'🌙 Noche lunar',meta:'#241422'};
+}
+const TONES={rosa:['Rosa chicle','#F472A8'],lavanda:['Lavanda','#A77BFF'],durazno:['Durazno','#FF9466'],fresa:['Fresa','#F2546E'],menta:['Menta','#2FBF9E']};
+let lastBar='';
+function applySky(){
+  const sky=getSkyInfo(),root=document.documentElement;
+  root.setAttribute('data-sky',sky.id);
+  const tone=(S.profile&&S.profile.tone)||'rosa';
+  if(tone==='rosa')root.removeAttribute('data-tone');else root.setAttribute('data-tone',tone);
+  const bg=getComputedStyle(root).getPropertyValue('--bg').trim()||sky.meta;
+  const mc=document.querySelector('meta[name="theme-color"]');
+  if(mc)mc.setAttribute('content',bg);
+  const key=bg+sky.id;
+  if(NAT&&key!==lastBar){lastBar=key;try{NAT.setBarColor(bg,sky.id==='night')}catch(e){}}
+  return sky;
+}
+function buildDecor(){
+  const d=document.getElementById('decor');if(!d||d.childElementCount)return;
+  const items=['🎀','💗','✨','🌸','⭐','💕','🌙','🦢','🍓','💌'];
+  d.innerHTML=items.concat(items).map((e,i)=>`<span style="left:${(i*53)%96}%;top:${(i*37)%92}%;animation-delay:-${(i*1.3).toFixed(1)}s;font-size:${14+(i%4)*4}px">${e}</span>`).join('');
+}
+
+function persist(docId){
+  S.ts[docId]=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  dirty.add(docId);clearTimeout(saveT);saveT=setTimeout(flush,900);
+}
+function docBody(id){
+  if(id==='perfil')return{profile:S.profile,extra:S.extra,u:S.ts.perfil||Date.now()};
+  const pre=id.slice(2),logs={};
+  for(const k in S.logs)if(k.startsWith(pre))logs[k]=S.logs[k];
+  return{logs,u:S.ts[id]||Date.now()};
+}
+let flushing=false;
+async function flush(){
+  if(!CLOUD||!UID||flushing)return;flushing=true;
+  try{
+    while(dirty.size){const id=[...dirty][0];dirty.delete(id);
+      try{await CLOUD.collection('data/users/'+UID).doc(id).set(JSON.parse(JSON.stringify(docBody(id))))}
+      catch(e){if(e&&e.code==='unavailable'){dirty.add(id);await new Promise(r=>setTimeout(r,1500+Math.random()*1000))}else{cloudState='error';break}}
+    }
+    await pushPartner();
+  }finally{flushing=false}
+}
+async function initCloud(){
+  if(!window.claude||!window.claude.use)return;
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    CLOUD=db;UID=id;
+    const snap=await Promise.race([db.collection('data/users/'+id).get(),new Promise((_,r)=>setTimeout(()=>r('t'),10000))]);
+    const seenIds=new Set();
+    for(const d of snap.docs){
+      seenIds.add(d.id);const b=d.data()||{};const lt=S.ts[d.id]||0;
+      if((b.u||0)>lt){
+        if(d.id==='perfil'){if(b.profile)S.profile=b.profile;if(b.extra)S.extra=Object.assign({kicks:[],contr:[],seen:{}},b.extra)}
+        else if(d.id.startsWith('m-')){const pre=d.id.slice(2);for(const k in S.logs)if(k.startsWith(pre))delete S.logs[k];Object.assign(S.logs,b.logs||{})}
+        S.ts[d.id]=b.u||0;
+      }else if(lt>(b.u||0))dirty.add(d.id);
+    }
+    for(const id2 in S.ts)if(!seenIds.has(id2))dirty.add(id2);
+    try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+    cloudState='cloud';U.locked=U.locked||!!(S.profile&&S.profile.pin&&!U.unlocked);
+    render();flush();
+  }catch(e){cloudState=CLOUD?'error':'local'}
+}
+
+/* ================= catálogos ================= */
+const FLOW=[['manchado','🩸','Manchado'],['leve','🌷','Ligero'],['medio','🌹','Moderado'],['abundante','🌊','Abundante']];
+const SYM=[['colicos','😣','Cólicos'],['colicos_f','😖','Cólicos fuertes'],['cabeza','🤕','Dolor cabeza'],['migrana','⚡','Migraña'],['senos','💗','Senos sensibles'],['fatiga','😴','Cansancio'],['acne','🍓','Acné'],['hinchazon','🎈','Hinchazón'],['nauseas','🤢','Náuseas'],['lumbar','🍑','Dolor lumbar'],['antojos','🍫','Antojos'],['insomnio','🌙','Insomnio'],['mareo','💫','Mareo'],['diarrea','🚽','Diarrea'],['estrenimiento','🧱','Estreñimiento'],['gases','💨','Gases'],['dolor_ov','✨','Dolor ovulación'],['pelvico','🎯','Dolor pélvico'],['dolor_sexo','💔','Dolor relaciones'],['dolor_defecar','😬','Dolor baño'],['vello','🪒','Más vello'],['caida','💇‍♀️','Caída cabello'],['piel_grasa','✨','Piel grasa'],['fiebre','🌡️','Fiebre']];
+const MOOD=[['feliz','🎀','Feliz'],['energia','✨','Con energía'],['tranquila','🦢','Tranquila'],['sensible','🥺','Sensible'],['triste','🌧️','Triste'],['ansiosa','🦋','Ansiosa'],['irritable','😤','Irritable'],['apatica','☁️','Apática'],['cambios','🎢','Cambios humor'],['estresada','😵‍💫','Estresada'],['coqueta','💌','Romántica'],['culpable','😔','Con culpa']];
+const DIS=[['seco','🏜️','Seco'],['pegajoso','🍯','Pegajoso'],['cremoso','🥛','Cremoso'],['acuoso','💧','Acuoso'],['clara','🥚','Clara de huevo'],['inusual','⚠️','Olor/color raro']];
+const SEX=[['no','🙅‍♀️','Sin sexo'],['prot','🛡️','Con protección'],['sinprot','💞','Sin protección'],['deseo_a','🔥','Deseo alto'],['deseo_b','🧊','Deseo bajo'],['orgasmo','🎆','Orgasmo']];
+const ACT=[['nada','🛋️','Descanso'],['caminar','🚶‍♀️','Caminar'],['yoga','🧘‍♀️','Pilates / Yoga'],['correr','🏃‍♀️','Correr'],['gym','🏋️‍♀️','Gimnasio'],['bailar','🩰','Bailar'],['nadar','🏊‍♀️','Nadar']];
+const TEST=[['lh_pos','🟢','LH positivo'],['lh_neg','⚪','LH negativo'],['emb_pos','🤰','Embarazo +'],['emb_neg','➖','Embarazo −']];
+const MED=[['analgesico','💊','Analgésico'],['anticonc','🌸','Anticonceptivo'],['vitaminas','🍊','Vitaminas'],['hierro','🧲','Hierro']];
+const lab=(arr,v)=>(arr.find(x=>x[0]===v)||[v,'',v]);
+
+/* Guardarropa Chibi */
+const OUTFITS={
+  auto:{n:'Según mi fase',e:'✨'},
+  coquette:{n:'Pastel Coquette',e:'🎀',top:'#FF9EC6',dress:'#FFF0F6',ac:'#F45C9B'},
+  swan:{n:'Bailarina Swan',e:'🦢',top:'#FFFFFF',dress:'#FCE8F1',ac:'#F472A8',tutu:true},
+  berry:{n:'Fresa Dulce',e:'🍓',top:'#F25C78',dress:'#FFF8FA',ac:'#D9385A'},
+  lavender:{n:'Lavanda Dream',e:'🪻',top:'#B49BFF',dress:'#F5F0FF',ac:'#7B5CE6'},
+  pajama:{n:'Pijama Osito',e:'🧸',top:'#F7C59F',dress:'#FFF5EB',ac:'#D98A4E',pajama:true}
+};
+const ACCS={
+  auto:{n:'Según mi fase',e:'✨'},
+  bow:{n:'Lazo de satén',e:'🎀'},
+  heart:{n:'Corazón dulce',e:'💗'},
+  flower:{n:'Corona floral',e:'🌸'},
+  star:{n:'Estrellita',e:'⭐'},
+  moon:{n:'Media luna',e:'🌙'},
+  glasses:{n:'Gafitas',e:'🤓'}
+};
+
+/* ================= motor del ciclo ================= */
+function periods(){
+  const days=Object.keys(S.logs).filter(k=>{const f=S.logs[k].flow;return f&&f!=='manchado'}).sort();
+  const out=[];
+  for(const k of days){const l=out[out.length-1];if(l&&dd(P(k),P(l.end))<=2)l.end=k;else out.push({start:k,end:k})}
+  out.forEach(p=>p.len=dd(P(p.end),P(p.start))+1);return out;
+}
+function detectOv(s,e){
+  const temps=[];let lh=null,lhPrev=null,muc=null;
+  for(let d=new Date(s);d<=e;d=add(d,1)){const k=K(d),L=S.logs[k];if(!L)continue;
+    if(L.temp)temps.push({d:new Date(d),t:+L.temp});
+    const pos=L.tests&&L.tests.includes('lh_pos');
+    if(pos&&!lhPrev)lh=new Date(d);lhPrev=pos;
+    if(L.dis==='clara')muc=new Date(d);
+  }
+  for(let i=6;i<=temps.length-3;i++){const m=Math.max(...temps.slice(i-6,i).map(x=>x.t));
+    if(temps[i].t>m&&temps[i+1].t>m&&temps[i+2].t>m&&Math.max(temps[i+1].t,temps[i+2].t)>=m+0.2)return{date:add(temps[i].d,-1),m:'temperatura basal',cover:m}}
+  if(lh)return{date:add(lh,1),m:'test de ovulación'};
+  if(muc&&dd(e,muc)>=2)return{date:muc,m:'flujo clara de huevo'};
+  return null;
+}
+function engine(){
+  const pr=S.profile,t=today(),Ps=periods(),cycles=[];
+  for(let i=0;i<Ps.length-1;i++){const len=dd(P(Ps[i+1].start),P(Ps[i].start));if(len>=15&&len<=90)cycles.push({start:Ps[i].start,next:Ps[i+1].start,len,plen:Ps[i].len})}
+  const lc=cycles.slice(-6).map(c=>c.len);
+  const avgC=lc.length?Math.round(wavg(lc)):(+pr.cycleLen||28);
+  const lp=Ps.slice(-6).map(p=>p.len).filter(x=>x>=2&&x<=12);
+  const avgP=lp.length?Math.round(avg(lp)):(+pr.periodLen||5);
+  const lut=[];cycles.forEach(c=>{const o=detectOv(P(c.start),add(P(c.next),-1));c.ov=o;if(o){const l=dd(P(c.next),o.date);if(l>=9&&l<=18)lut.push(l)}});
+  const luteal=lut.length?Math.round(avg(lut)):14;
+  const last=Ps[Ps.length-1];
+  if(!last)return{none:true,avgC,avgP,luteal,cycles,Ps};
+  const start=P(last.start),cycleDay=dd(t,start)+1;
+  const det=cycleDay>5?detectOv(start,t):null;
+  const ov=det?det.date:add(start,Math.max(avgC-luteal,8));
+  const next=det?add(det.date,luteal):add(start,avgC);
+  const late=dd(t,next);
+  const todayFlow=S.logs[K(t)]&&S.logs[K(t)].flow&&S.logs[K(t)].flow!=='manchado';
+  const ended=S.extra.pEnd&&S.extra.pEnd>=last.start;
+  const inPeriod=!!todayFlow||(!ended&&cycleDay<=avgP&&dd(t,P(last.end))<=2);
+  const fS=add(ov,-5),fE=add(ov,1);
+  let phase;
+  if(late>0&&!inPeriod)phase='retraso';
+  else if(inPeriod)phase='menstrual';
+  else if(t>=fS&&t<=fE)phase=dd(t,ov)===0?'ovulacion':'fertil';
+  else if(t<fS)phase='folicular';else phase='lutea';
+  const lens=cycles.map(c=>c.len);
+  const irregular=lens.length>=3&&(Math.max(...lens)-Math.min(...lens))>9;
+  return{Ps,cycles,avgC,avgP,luteal,start,last,cycleDay,ov,det,next,late,inPeriod,fS,fE,phase,irregular};
+}
+function prob(d,E){if(!E||E.none)return null;const x=dd(d,E.ov);if(x>=-2&&x<=0)return['Máxima','var(--mi)'];if(x>=-4&&x<=-3)return['Alta','#6ED4C0'];if(x===-5||x===1)return['Media','#AAE8DC'];return['Baja','var(--pkbg)']}
+function futureCycles(E,n=6){const out=[];if(E.none)return out;let st=E.late>0?add(today(),1):E.next;
+  for(let i=0;i<n;i++){const s=add(st,i*E.avgC);out.push({start:s,ov:add(s,Math.max(E.avgC-E.luteal,8))})}return out}
+function marks(E){
+  const M={};if(!E||E.none)return M;
+  const put=(d,v)=>{const k=K(d);if(!M[k])M[k]=v};
+  for(const k in S.logs){const f=S.logs[k].flow;if(f)M[k]=f==='manchado'?'spot':'period'}
+  E.cycles.forEach(c=>{const o=c.ov?c.ov.date:add(P(c.next),-E.luteal);put(o,'ov');for(let i=-5;i<=1;i++)put(add(o,i),'fert')});
+  put(E.ov,'ov');for(let i=-5;i<=1;i++)put(add(E.ov,i),'fert');
+  const t=today();
+  futureCycles(E).forEach(c=>{for(let i=0;i<E.avgP;i++){const d=add(c.start,i);if(d>t)put(d,'pred')}put(c.ov,'ov');for(let i=-5;i<=1;i++)put(add(c.ov,i),'fert')});
+  return M;
+}
+const PH={
+ menstrual:{n:'Fase menstrual',c:'#E84A7A',bg:'var(--cobg)',e:'🌹',o:{top:'#FF85A2',dress:'#FFE3EC',acc:'heart',mood:'sleepy',item:'tea'},msg:'Abrígate con una mantita, toma tecito tibio y consiéntete mucho hoy 🧸💗'},
+ folicular:{n:'Fase folicular',c:'#E84A8A',bg:'var(--pkbg)',e:'🎀',o:{top:'#FF9EC6',dress:'#FFF0F6',acc:'bow',mood:'happy',item:'sparkle'},msg:'Tu energía florece ✨ momento ideal para estrenar ideas y brillar.'},
+ fertil:{n:'Ventana fértil',c:'#26947E',bg:'var(--mibg)',e:'🌷',o:{top:'#6AD4BE',dress:'#E8FAF6',acc:'flower',mood:'happy',item:'sparkle'},msg:'Estás en tu ventana fértil 🌷 tu piel y tu ánimo están radiantes.'},
+ ovulacion:{n:'Día de ovulación',c:'#1E7E6B',bg:'var(--mibg)',e:'🦢',o:{top:'#48BFA8',dress:'#E0F7F2',acc:'star',mood:'wow',item:'sparkle'},msg:'¡Hoy es tu día estimado de ovulación! 🦢✨'},
+ lutea:{n:'Fase lútea',c:'#8A6DF1',bg:'var(--labg)',e:'🌙',o:{top:'#B49BFF',dress:'#F3EEFF',acc:'moon',mood:'calm',item:'moon'},msg:'Fase lútea 🌙 si tienes antojos dulces o ganas de paz, escúchate con cariño.'},
+ retraso:{n:'Regla retrasada',c:'#E07A42',bg:'var(--pebg)',e:'⏳',o:{top:'#FFB485',dress:'#FFF2E8',acc:'bow',mood:'calm',item:'tea'},msg:'Tu regla se está tomando su tiempo. Respira bonito: el estrés o los viajes también la mueven.'},
+ embarazo:{n:'Dulce espera',c:'#E07A42',bg:'var(--pebg)',e:'🧸',o:{top:'#FFB485',dress:'#FFF2E8',acc:'heart',mood:'happy',item:'sparkle'},msg:'Cada semana tu bebé crece un montón 🧡'}
+};
+
+/* ================= chibi coquette con guardarropa ================= */
+function chibi(o={}){
+  const pr=S.profile||{};
+  const L=S.logs[K(today())]||{};
+  const syms=L.sym||[];
+  const isHurt=syms.includes('colicos')||syms.includes('colicos_f')||syms.includes('cabeza')||syms.includes('migrana');
+
+  // Resolver atuendo elegido vs automático
+  const outKey=o.outfit||pr.outfit||'auto';
+  const outCfg=(outKey!=='auto'&&OUTFITS[outKey])?OUTFITS[outKey]:{};
+
+  // Resolver accesorio elegido vs automático
+  const accKey=o.accOverride||pr.acc||'auto';
+  const acc=(o.doctor)?(o.acc||'glasses'):((accKey!=='auto'&&ACCS[accKey])?accKey:(o.acc||'bow'));
+
+  const hair=o.hair||pr.hair||'#3A2430';
+  const top=o.doctor?(o.top||'#FF9EC6'):(outCfg.top||o.top||'#FF9EC6');
+  const dress=o.doctor?(o.dress||'#FFF'):(outCfg.dress||o.dress||'#FFF0F6');
+  const ac=outCfg.ac||o.ac||'#F45C9B';
+  const isTutu=!!outCfg.tutu&&!o.doctor;
+  const isPajama=!!outCfg.pajama&&!o.doctor;
+
+  const skin=o.skin||'#FDE5D6';
+  const mood=isHurt&&!o.doctor?'sleepy':(o.mood||'happy');
+  const item=isHurt&&!o.doctor?'tea':(o.item||'');
+
+  const eye=x=>mood==='sleepy'
+    ?`<path d="M${x-11} 114 Q${x} 122 ${x+11} 114" stroke="#3A1D2B" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M${x-12} 115 l-3 3 M${x} 118 l0 3 M${x+12} 115 l3 3" stroke="#3A1D2B" stroke-width="1.8" stroke-linecap="round"/>`
+    :`<ellipse cx="${x}" cy="113" rx="13" ry="${mood==='wow'?16.5:15}" fill="#2E1622"/><ellipse cx="${x}" cy="119" rx="8.5" ry="5.5" fill="#7A3E5B"/><circle cx="${x-4.5}" cy="107" r="5.2" fill="#fff"/><circle cx="${x+4.5}" cy="119" r="2.5" fill="#fff"/><path d="M${x-13.5} 110 Q${x-12} 96 ${x} 97 Q${x+12} 96 ${x+13.5} 110" stroke="#2E1622" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M${x+(x<100?-13:13)} 106 q${x<100?-4:4} -1 ${x<100?-7:7} -5" stroke="#2E1622" stroke-width="2.1" fill="none" stroke-linecap="round"/>`;
+
+  const mouth={
+    happy:'<path d="M93 137 Q100 144 107 137" stroke="#C94A6A" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    sleepy:'<path d="M95 139 Q100 137 105 139" stroke="#C94A6A" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+    wow:'<ellipse cx="100" cy="139" rx="4" ry="5" fill="#C94A6A"/>',
+    calm:'<path d="M95 138 Q100 141 105 138" stroke="#C94A6A" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+  }[mood]||'';
+
+  const A={
+   bow:`<g class="chibi-bow"><path d="M138 52 C122 38, 114 58, 138 52 C154 34, 166 56, 138 52 Z" fill="${ac}"/><path d="M136 53 L125 70 L132 68 L138 55 Z M140 53 L151 70 L144 68 L138 55 Z" fill="${ac}"/><circle cx="138" cy="52" r="4.5" fill="#FFD1E3"/><circle cx="138" cy="52" r="2" fill="#fff"/></g>`,
+   heart:`<path class="chibi-bow" transform="translate(140 56) rotate(15) scale(.95)" d="M0 6 C-14 -4 -6 -16 0 -8 C6 -16 14 -4 0 6Z" fill="${ac}"/>`,
+   star:`<path class="chibi-bow" transform="translate(140 56) rotate(12)" d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2 L7.5 10.5 L0 6 L-7.5 10.5 L-5.5 2 L-12 -3.5 L-3.5 -4Z" fill="#FFE082" stroke="#E6B87D" stroke-width="1.5"/>`,
+   flower:`<g class="chibi-bow" transform="translate(140 56)">${[0,72,144,216,288].map(r=>`<ellipse rx="5" ry="8" transform="rotate(${r}) translate(0 -7)" fill="#fff"/>`).join('')}<circle r="5" fill="#FFD166"/></g>`,
+   moon:`<path class="chibi-bow" transform="translate(141 56) rotate(-20)" d="M4 -11 A12 12 0 1 0 4 11 A9 9 0 1 1 4 -11Z" fill="#FFE89E" stroke="#E6B87D" stroke-width="1.3"/>`,
+   glasses:`<g fill="none" stroke="#D4A373" stroke-width="2.8"><circle cx="78" cy="113" r="19"/><circle cx="122" cy="113" r="19"/><path d="M97 111 Q100 108 103 111"/></g>`,
+   none:''}[acc]||'';
+
+  const prop=item==='tea'
+    ?`<g transform="translate(122 195)"><rect x="0" y="6" width="22" height="18" rx="6" fill="#FFF" stroke="#F472A8" stroke-width="2"/><path d="M22 10 Q28 10 28 15 Q28 20 22 20" fill="none" stroke="#F472A8" stroke-width="2"/><path d="M7 2 Q5 -3 8 -6 M14 2 Q12 -3 15 -6" stroke="#F472A8" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>`
+    :item==='sparkle'
+    ?`<g class="sparkle-dot" fill="#FF85B8"><path d="M28 70 L30 76 L36 78 L30 80 L28 86 L26 80 L20 78 L26 76Z"/><path d="M170 95 L171.5 99 L175.5 100.5 L171.5 102 L170 106 L168.5 102 L164.5 100.5 L168.5 99Z"/></g>`
+    :'';
+
+  const doctor=o.doctor;
+  let outfitSvg='';
+  if(doctor){
+    outfitSvg=`<path d="M70 166 Q100 156 130 166 L136 232 Q100 240 64 232Z" fill="${top}"/><path d="M90 162 L100 178 L110 162" stroke="#fff" stroke-width="2.5" fill="none"/><rect x="113" y="188" width="12" height="10" rx="2" fill="none" stroke="#9fb6ea" stroke-width="2"/>`;
+  }else if(isTutu){
+    outfitSvg=`<path d="M72 166 Q100 158 128 166 L132 195 L68 195 Z" fill="${top}" stroke="#F6C8DC" stroke-width="1.5"/><path d="M68 195 Q45 215 55 224 Q70 218 80 226 Q90 218 100 226 Q110 218 120 226 Q130 218 145 224 Q155 215 132 195 Z" fill="${dress}" stroke="#F6C8DC" stroke-width="1.5"/><path d="M94 174 L106 174 L100 180 Z" fill="${ac}"/>`;
+  }else if(isPajama){
+    outfitSvg=`<path d="M70 166 Q100 156 130 166 L142 232 Q100 240 58 232Z" fill="${top}"/><circle cx="100" cy="186" r="3" fill="${ac}"/><circle cx="100" cy="200" r="3" fill="${ac}"/><circle cx="100" cy="214" r="3" fill="${ac}"/><path d="M84 164 Q100 176 116 164" fill="none" stroke="${dress}" stroke-width="4" stroke-linecap="round"/>`;
+  }else{
+    outfitSvg=`<path d="M70 166 Q100 156 130 166 L146 230 Q100 242 54 230Z" fill="${top}"/><path d="M74 166 L100 182 L126 166 L132 192 L68 192 Z" fill="${dress}" opacity="0.88"/><path d="M58 222 Q70 230 80 222 Q90 230 100 222 Q110 230 120 222 Q130 230 142 222" stroke="#FFF" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M95 175 L105 175 L100 181 Z" fill="${ac}"/>`;
+  }
+
+  return `<div class="chibi-wrap" data-a="pet"><svg viewBox="0 0 200 268" aria-hidden="true">
+<ellipse cx="100" cy="258" rx="46" ry="7" fill="rgba(244,114,168,0.18)"/>
+<g class="chibi-body">
+<path d="M36 96 Q38 28 100 26 Q162 28 164 96 L170 198 Q150 216 128 206 L72 206 Q50 216 30 198Z" fill="${hair}"/>
+<path d="M38 148 L26 142 L28 154 Z M38 148 L48 142 L46 154 Z" fill="${ac}"/>
+<path d="M162 148 L152 142 L154 154 Z M162 148 L174 142 L172 154 Z" fill="${ac}"/>
+<rect x="84" y="226" width="13" height="26" rx="6" fill="${skin}"/><rect x="103" y="226" width="13" height="26" rx="6" fill="${skin}"/>
+<rect x="84" y="236" width="13" height="14" fill="#FFF"/><rect x="103" y="236" width="13" height="14" fill="#FFF"/>
+<ellipse cx="89" cy="254" rx="12" ry="6.5" fill="${isTutu?'#F8BBD0':top}" stroke="#FFF" stroke-width="1.5"/><ellipse cx="111" cy="254" rx="12" ry="6.5" fill="${isTutu?'#F8BBD0':top}" stroke="#FFF" stroke-width="1.5"/>
+<rect x="92" y="148" width="16" height="20" fill="${skin}"/>
+${outfitSvg}
+<path d="M74 172 Q60 192 68 212" stroke="${skin}" stroke-width="10.5" fill="none" stroke-linecap="round"/><path d="M126 172 Q140 192 132 212" stroke="${skin}" stroke-width="10.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="100" cy="102" rx="60" ry="56" fill="${skin}"/>
+<path d="M42 98 Q38 150 52 178 Q60 140 60 100Z" fill="${hair}"/><path d="M158 98 Q162 150 148 178 Q140 140 140 100Z" fill="${hair}"/>
+<path d="M42 100 Q44 42 100 40 Q156 42 158 100 Q144 72 122 66 Q124 82 112 90 Q108 70 96 66 Q88 86 68 92 Q72 78 70 72 Q54 82 42 100Z" fill="${hair}"/>
+<g class="chibi-eyes">${eye(78)}${eye(122)}</g>
+<ellipse cx="62" cy="131" rx="12" ry="6.5" fill="#FF85B3" opacity=".6"/><ellipse cx="138" cy="131" rx="12" ry="6.5" fill="#FF85B3" opacity=".6"/>
+<circle cx="58" cy="130" r="1.5" fill="#FFF" opacity=".8"/><circle cx="142" cy="130" r="1.5" fill="#FFF" opacity=".8"/>
+${mouth}${A}${prop}
+</g></svg></div>`;
+}
+
+/* ================= contenido ================= */
+const STORIES={
+ menstrual:[['🍵','Calorcito que abraza','Una bolsa de agua tibia en la pancita relaja el músculo del útero y alivia los cólicos.'],['🍓','Hierro para ti','Con el sangrado pierdes hierro: lentejas, carnes, espinaca y algo con vitamina C ayudan a absorberlo.'],['🧸','Descansar es autocuidado','Tu energía puede estar más baja estos días. Dormir bien y consentirte es prioridad.']],
+ folicular:[['🎀','Energía en subida','El estrógeno sube y con él suelen mejorar el ánimo, la piel y la concentración.'],['🩰','Muévete rico','Es buen momento para entrenamientos más activos o probar algo nuevo.'],['💌','Planea bonito','Aprovecha estos días para organizar tu semana y empezar proyectos.']],
+ fertil:[['🌷','Ventana fértil','Son ~6 días: los 5 antes de ovular y el día de ovulación. Es cuando un embarazo es más probable.'],['💧','Flujo tipo clara de huevo','Transparente y elástico: es la señal natural de que la ovulación está cerca.'],['⚠️','Importante','Lunita no es un método anticonceptivo. Si no buscas embarazo, usa un método confiable.']],
+ ovulacion:[['🦢','Día de ovulación','El óvulo vive unas 12–24 horas. Algunas sienten un dolorcito a un lado: se llama dolor de ovulación.'],['🌡️','Tu temperatura subirá','Después de ovular, la temperatura basal sube unas décimas y se mantiene hasta la regla.'],['⚠️','Importante','Lunita no es un método anticonceptivo.']],
+ lutea:[['🌙','Hola, progesterona','Esta hormona sube después de ovular. Puede dar sueño, hinchazón o senos sensibles.'],['🍫','Antojos dulces','Es normal tener más hambre. Prueba chocolate amargo, frutos secos o fresas.'],['💜','SPM','Si te sientes más sensible, baja el ritmo, sal a caminar y habla con alguien que quieras.']],
+ retraso:[['⏳','Un retraso no siempre es embarazo','El estrés, dormir mal, viajar, bajar de peso o enfermarte pueden mover la regla.'],['🧪','¿Prueba de embarazo?','Si tuviste relaciones sin protección, una prueba de orina es más confiable desde el día del retraso, con la primera orina de la mañana.'],['👩‍⚕️','Cuándo consultar','Si no te baja en 3 meses, o tienes dolor fuerte o sangrado raro, ve al médico.']],
+ embarazo:[['🧡','Control prenatal','Ir a tus controles es lo más importante que puedes hacer por ti y tu bebé.'],['🥗','Come de colores','Frutas, verduras, proteínas y agua. Pregunta a tu médico por el ácido fólico y el hierro.'],['🚨','Señales de alarma','Sangrado, pérdida de líquido, dolor fuerte, fiebre o dolor de cabeza intenso con visión borrosa: acude de inmediato.']]
+};
+const TIPS=['Toma 8 vasos de agua hoy 💧','Estira tu espalda 5 minutos 🧘‍♀️','Anota cómo te sientes: tu yo del futuro te lo agradecerá 📓','Duerme 7–9 horas esta noche 😴','Un abrazo largo baja el estrés 🤗','Sal a tomar un poquito de sol ☀️','Come una fruta de color fuerte 🍓','Respira 4 segundos, sostén 4, suelta 6 🌬️'];
+const BABY={4:['🌱','semilla de amapola','0.1 cm',''],5:['🌰','semilla de sésamo','0.2 cm',''],6:['🫘','lenteja','0.5 cm',''],7:['🫐','arándano','1 cm','1 g'],8:['🍇','frambuesa','1.6 cm','1 g'],9:['🍒','cereza','2.3 cm','2 g'],10:['🍓','fresa','3 cm','4 g'],11:['🍋','lima','4 cm','7 g'],12:['🍑','ciruela','5.4 cm','14 g'],13:['🍋','limón','7.4 cm','23 g'],14:['🍑','durazno','8.7 cm','43 g'],15:['🍎','manzana','10 cm','70 g'],16:['🥑','palta','11.6 cm','100 g'],17:['🍐','pera','13 cm','140 g'],18:['🫑','pimentón','14 cm','190 g'],19:['🥭','mango','15 cm','240 g'],20:['🍌','plátano','25 cm','300 g'],21:['🥕','zanahoria','27 cm','360 g'],22:['🍈','papaya','28 cm','430 g'],23:['🍊','toronja','29 cm','500 g'],24:['🌽','choclo','30 cm','600 g'],25:['🥦','coliflor','35 cm','660 g'],26:['🥬','lechuga','36 cm','760 g'],27:['🥬','repollo','37 cm','875 g'],28:['🍆','berenjena','38 cm','1 kg'],29:['🎃','zapallo','39 cm','1.2 kg'],30:['🥒','pepino grande','40 cm','1.3 kg'],31:['🥥','coco','41 cm','1.5 kg'],32:['🍠','camote','42 cm','1.7 kg'],33:['🍍','piña','44 cm','1.9 kg'],34:['🍈','melón','45 cm','2.1 kg'],35:['🍈','melón dulce','46 cm','2.4 kg'],36:['🥬','lechuga romana','47 cm','2.6 kg'],37:['🥬','acelga','49 cm','2.9 kg'],38:['🧅','puerro','50 cm','3.1 kg'],39:['🍉','sandía pequeña','51 cm','3.3 kg'],40:['🎃','calabaza','51 cm','3.5 kg']};
+const ARTS=[
+ {id:'fases',e:'🎀',t:'Las 4 fases de tu ciclo',tags:['ciclo'],b:['Tu ciclo empieza el primer día de sangrado y termina el día antes de la siguiente regla. En la mayoría de mujeres adultas dura entre 21 y 35 días.','<b>1. Menstrual:</b> el útero suelta su capa interna. Dura 2 a 7 días.','<b>2. Folicular:</b> el ovario prepara un óvulo y sube el estrógeno. Suele haber más energía.','<b>3. Ovulación:</b> se libera el óvulo, más o menos 14 días antes de la siguiente regla (no siempre el día 14).','<b>4. Lútea:</b> sube la progesterona. Si no hay embarazo, baja al final y llega la regla. Aquí aparece el SPM.']},
+ {id:'ventana',e:'🦢',t:'¿Qué es la ventana fértil?',tags:['fertilidad'],b:['Los espermatozoides pueden vivir hasta 5 días dentro del cuerpo y el óvulo vive 12–24 horas. Por eso la ventana fértil son los 5 días antes de ovular más el día de ovulación.','Los días con más probabilidad son los 2 días antes y el día de la ovulación.','Lunita la calcula con tu historial y la ajusta si registras temperatura basal, test de ovulación (LH) o flujo clara de huevo.','<b>Ojo:</b> las predicciones son estimaciones. Esta app no sirve como anticonceptivo.']},
+ {id:'bbt',e:'🌡️',t:'Temperatura basal: cómo medirla',tags:['fertilidad'],b:['Mídela al despertar, antes de levantarte, hablar o tomar agua, a la misma hora cada día, con un termómetro de dos decimales.','Después de ovular, la temperatura sube unos 0.2 a 0.5 °C y se queda alta hasta la regla.','Lunita detecta la ovulación cuando 3 temperaturas seguidas están por encima de las 6 anteriores (y una de ellas al menos 0.2 °C más). Así confirma la ovulación, pero solo después de que pasó.','Dormir mal, alcohol, fiebre o cambios de horario alteran la medida.']},
+ {id:'moco',e:'💧',t:'Flujo cervical: guía de texturas',tags:['fertilidad'],b:['<b>Seco o pegajoso:</b> poca fertilidad, típico después de la regla y en la fase lútea.','<b>Cremoso:</b> la fertilidad va subiendo.','<b>Acuoso o clara de huevo</b> (transparente y elástico): máxima fertilidad, la ovulación está cerca.','<b>Consulta</b> si el flujo tiene mal olor, color verde o gris, o si da picazón o ardor.']},
+ {id:'colicos',e:'😣',t:'Cólicos: qué ayuda y cuándo preocuparse',tags:['fase_menstrual'],b:['Ayudan el calor local, moverse suave, dormir bien y los analgésicos de venta libre que te indique tu médico o farmacéutico, si no tienes contraindicaciones.','<b>No es normal</b> un dolor que no te deja ir a clases o trabajar, que no mejora con analgésicos o que va empeorando con los años. Eso merece una consulta.','<b>Urgencia:</b> dolor muy fuerte y repentino, con fiebre, desmayo, o si podrías estar embarazada.']},
+ {id:'spm',e:'🌙',t:'SPM y fase lútea',tags:['fase_lutea'],b:['El síndrome premenstrual aparece en los días antes de la regla: hinchazón, senos sensibles, antojos, irritabilidad o tristeza.','Ayudan el ejercicio regular, dormir bien, bajar la sal y la cafeína, y registrar tus síntomas para ver tu patrón.','Si la tristeza o la irritabilidad son tan fuertes que afectan tu vida o tus relaciones, coméntalo con un médico: existe una forma más intensa llamada TDPM, y tiene tratamiento.']},
+ {id:'sop',e:'🫧',t:'SOP: señales a las que poner atención',tags:['salud'],b:['El síndrome de ovario poliquístico es frecuente. Sus señales típicas son ciclos largos o irregulares (más de 35 días), acné, más vello en cara o cuerpo y caída de cabello.','No se diagnostica con una app: hace falta una consulta, a veces con análisis de sangre y una ecografía.','Lleva tu informe de Lunita a la consulta: el registro de tus ciclos ayuda mucho al médico.']},
+ {id:'endo',e:'🎗️',t:'Endometriosis: que duela tanto no es normal',tags:['salud'],b:['Señales: cólicos muy fuertes que empeoran con el tiempo, dolor en las relaciones sexuales, dolor al ir al baño durante la regla y dolor pélvico fuera de la regla.','Suele tardar años en diagnosticarse porque mucha gente cree que el dolor fuerte es normal. Si te identificas, consulta con ginecología.']},
+ {id:'kegel',e:'🌺',t:'Suelo pélvico: ejercicios de Kegel',tags:['suelo_pelvico'],b:['Imagina que aguantas las ganas de hacer pis: esos son los músculos.','Apriétalos 3–5 segundos y suelta otros 3–5 segundos. Haz 10 repeticiones, unas 3 veces al día.','No aguantes la respiración ni aprietes la panza o los glúteos. No los practiques cortando el chorro de orina.','Fortalecerlos ayuda en el embarazo, el posparto y contra las pérdidas de orina.']},
+ {id:'trim1',e:'🤰',t:'Embarazo: lo esencial del primer trimestre',tags:['embarazo'],b:['Empieza tu control prenatal lo antes posible.','Pregunta a tu médico por el ácido fólico (idealmente desde antes del embarazo) y otros suplementos.','Las náuseas, el cansancio y los senos sensibles son comunes.','Evita el alcohol, el cigarrillo y tomar medicamentos sin indicación médica.']},
+ {id:'alarma',e:'🚨',t:'Señales de alarma en el embarazo',tags:['embarazo'],b:['Acude de inmediato si tienes:','<ul><li>Sangrado vaginal</li><li>Pérdida de líquido</li><li>Dolor abdominal fuerte</li><li>Fiebre</li><li>Dolor de cabeza fuerte, visión borrosa o hinchazón repentina de cara y manos</li><li>El bebé se mueve menos de lo habitual (desde las 28 semanas)</li><li>Contracciones regulares antes de las 37 semanas</li></ul>']},
+ {id:'sueno',e:'😴',t:'Sueño y ciclo',tags:['bienestar'],b:['En la fase lútea la temperatura corporal sube y a algunas les cuesta más dormir.','Cuarto fresco, pantallas fuera 1 hora antes y horario fijo ayudan.','Dormir poco también puede mover tu ovulación y tu regla.']},
+ {id:'hierro',e:'🍓',t:'Hierro y energía',tags:['bienestar','fase_menstrual'],b:['Si tus reglas son abundantes, puedes perder bastante hierro y sentirte cansada.','Fuentes de hierro: carnes rojas, hígado, lentejas, frejoles, espinaca, quinua. Acompáñalas con algo con vitamina C (naranja, limón).','El té y el café junto a la comida reducen la absorción.','Si estás siempre cansada o pálida, pide un análisis de sangre.']}
+];
+
+/* ================= árboles del asistente ================= */
+const TREES={
+ retraso:{t:'Mi regla se retrasó',e:'⏳',start:'r1',n:{
+  r1:{q:E=>`Según tus registros${E&&!E.none&&E.late>0?`, llevas ${E.late} día(s) de retraso`:''}. ¿Cuántos días de retraso tienes?`,o:[['Menos de 7 días','r2'],['Entre 7 y 14 días','r2'],['Más de 14 días','r2b']]},
+  r2:{q:'¿Tuviste relaciones sin protección (o falló el método) este ciclo?',o:[['Sí','r3'],['No','r4'],['No estoy segura','r3']]},
+  r2b:{q:'¿Tuviste relaciones sin protección (o falló el método) este ciclo?',o:[['Sí','r3'],['No','r5'],['No estoy segura','r3']]},
+  r3:{q:'¿Tienes alguno de estos? Dolor fuerte en un lado de la pancita, sangrado con dolor, mareo o desmayo.',o:[['Sí, alguno','URG_ECT'],['No','r6']]},
+  r6:{q:'¿Ya te hiciste una prueba de embarazo?',o:[['Sí, salió positiva','POS'],['Sí, salió negativa','NEG'],['Todavía no','TEST']]},
+  r4:{q:'¿Hubo algo distinto este mes? Estrés, viajes, enfermedad, cambios de peso o de ejercicio.',o:[['Sí','STRESS'],['No','WAIT']]},
+  r5:{q:'¿Hubo estrés fuerte, cambios de peso o mucho ejercicio?',o:[['Sí','STRESS'],['No','CONS']]}},
+  R:{URG_ECT:['urg','Ve a emergencias hoy mismo. El dolor fuerte en un lado con retraso puede ser un embarazo fuera del útero (ectópico), y hay que descartarlo rápido.'],
+   POS:['info','¡Felicidades si era lo que buscabas! 🧡 Agenda tu primer control prenatal. Puedes cambiar Lunita al modo Embarazo en Más → Cambiar modo.'],
+   NEG:['cons','Una prueba negativa muy temprana puede fallar. Repítela en 3 a 5 días con la primera orina de la mañana. Si sigue negativa y la regla no llega, consulta.'],
+   TEST:['info','Hazte una prueba de orina, mejor con la primera orina de la mañana. Si da negativa y la regla no llega, repítela en 3 a 5 días.'],
+   STRESS:['info','El estrés y los cambios de rutina pueden retrasar la ovulación y, con ella, la regla. Espera unos días y sigue registrando. Si no llega en 3 meses, consulta.'],
+   WAIT:['info','Los retrasos de pocos días pasan a veces. Sigue registrando. Si se repite seguido o no te baja en 3 meses, consulta con tu médico.'],
+   CONS:['cons','Un retraso largo sin causa clara merece una consulta con ginecología. Lleva tu informe de Lunita.']}},
+ dolor:{t:'Tengo dolor pélvico',e:'🎯',start:'d1',n:{
+  d1:{q:'¿Tienes alguno de estos? Fiebre, desmayo, vómitos que no paran, dolor muy fuerte y repentino, o podrías estar embarazada.',o:[['Sí','URG'],['No','d2']]},
+  d2:{q:'¿Qué tan fuerte es el dolor?',o:[['Leve, puedo hacer mis cosas','d3'],['Moderado, me molesta bastante','d3'],['Fuerte, no me deja hacer nada','d4']]},
+  d3:{q:'¿Coincide con tu regla o con tu ovulación?',o:[['Con mi regla','LEVE_REG'],['Con la ovulación (mitad del ciclo)','OVU'],['No, aparece en otros días','OTRO']]},
+  d4:{q:'¿Te pasa casi todos los meses?',o:[['Sí','ENDO'],['No, es la primera vez','CONS_HOY']]}},
+  R:{URG:['urg','Ve a emergencias. Esos síntomas necesitan atención médica hoy.'],
+   LEVE_REG:['info','Los cólicos de la regla mejoran con calor local, movimiento suave y descanso. Pregunta en farmacia por un analgésico adecuado para ti. Si cada mes empeora, consulta.'],
+   OVU:['info','Puede ser dolor de ovulación: un dolorcito a un lado que dura de horas a 1–2 días. Si es fuerte o dura más, consulta.'],
+   OTRO:['cons','Un dolor pélvico que aparece fuera de la regla y se repite merece una consulta con ginecología.'],
+   ENDO:['cons','El dolor menstrual que no te deja hacer tu vida no es normal. Puede tener causas como la endometriosis. Pide una consulta con ginecología y lleva tu informe.'],
+   CONS_HOY:['cons','Un dolor fuerte nuevo debe ser revisado por un médico pronto. Si empeora, aparece fiebre o te mareas, ve a emergencias.']}},
+ sangrado:{t:'Sangrado raro o muy abundante',e:'🩸',start:'s1',n:{
+  s1:{q:'¿Qué te está pasando?',o:[['Lleno una toalla o tampón cada hora por varias horas','s2'],['Sangro entre reglas','s3'],['Sangro después de las relaciones','CONS'],['Mi regla dura más de 7 días','s4']]},
+  s2:{q:'¿Te sientes mareada, débil o con el corazón acelerado?',o:[['Sí','URG'],['No','CONS_PRONTO']]},
+  s3:{q:'¿Tomas anticonceptivos hormonales o los cambiaste hace poco?',o:[['Sí','HORM'],['No','CONS']]},
+  s4:{q:'¿Pasa casi todos los meses?',o:[['Sí','CONS'],['Solo esta vez','WAIT']]}},
+  R:{URG:['urg','Ve a emergencias: un sangrado tan abundante con mareo o debilidad necesita atención inmediata.'],
+   CONS_PRONTO:['cons','Ese sangrado es abundante. Consulta pronto, porque puede causar anemia. Si te mareas, ve a emergencias.'],
+   HORM:['info','Con anticonceptivos hormonales es común tener manchado los primeros meses. Si sigue después de 3 meses o es abundante, consulta.'],
+   CONS:['cons','Vale la pena consultarlo con ginecología. Lleva tu informe con las fechas registradas.'],
+   WAIT:['info','Una vez aislada puede pasar. Sigue registrando. Si se repite, consulta.']}},
+ flujo:{t:'Flujo con olor o picazón',e:'⚠️',start:'f1',n:{
+  f1:{q:'¿Cómo es?',o:[['Con mal olor o color gris/verde','CONS'],['Blanco tipo requesón y con picazón','HONGO'],['Con dolor pélvico o fiebre','URG']]}},
+  R:{CONS:['cons','Un cambio de olor o color puede ser una infección que se trata fácil. Consulta para que te revisen.'],
+   HONGO:['cons','Puede ser una infección por hongos. Consulta antes de usar tratamientos, porque otras infecciones se parecen.'],
+   URG:['urg','Flujo raro con dolor pélvico o fiebre puede ser una infección más seria. Consulta hoy.']}}
+};
+
+/* ================= vistas ================= */
+const app=$('#app');
+function header(t,sub,back,right=''){return `<div class="top">${back?`<button class="back" data-a="back" aria-label="Volver">‹</button>`:''}<div style="flex:1"><h1>${t}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div>${right}</div>`}
+function ring(E){
+  const W=300,c=150,r=122,C=2*Math.PI*r;
+  if(S.profile.goal==='embarazo'){
+    const pg=preg();const f=Math.min(pg.days/280,1);
+    return `<svg class="ring" viewBox="0 0 ${W} ${W}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--pebg)" stroke-width="18"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--pe)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${f*C} ${C}" transform="rotate(-90 ${c} ${c})"/></svg>`;
+  }
+  const N=Math.max(E.avgC,E.cycleDay);
+  const arc=(a,b,col,w=18)=>{if(b<a)return'';const s=(a-1)/N*C,l=Math.max((b-a+1)/N*C-3,2);return `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${l} ${C}" stroke-dashoffset="${-s}" transform="rotate(-90 ${c} ${c})"/>`};
+  const ovD=dd(E.ov,E.start)+1;
+  const pos=a=>{const ang=((a-0.5)/N)*2*Math.PI-Math.PI/2;return[c+r*Math.cos(ang),c+r*Math.sin(ang)]};
+  const [x,y]=pos(Math.min(E.cycleDay,N));const [ox,oy]=pos(ovD);
+  return `<svg class="ring" viewBox="0 0 ${W} ${W}" role="img" aria-label="Día ${E.cycleDay} del ciclo">
+<circle cx="${c}" cy="${c}" r="${r}" fill="var(--card)" stroke="var(--pkbg)" stroke-width="20"/>
+<circle cx="${c}" cy="${c}" r="${r-14}" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="3 5"/>
+${arc(1,E.avgP,'#FF7A9C')}${arc(Math.max(ovD-5,1),Math.min(ovD+1,N),'#6AD4BE')}
+${E.cycleDay>E.avgC?arc(E.avgC+1,E.cycleDay,'#F59E6C'):''}
+${ovD>0&&ovD<=N?`<circle cx="${ox}" cy="${oy}" r="7.5" fill="#fff" stroke="#48BFA8" stroke-width="2"/><circle cx="${ox}" cy="${oy}" r="3.5" fill="#48BFA8"/>`:''}
+<circle cx="${x}" cy="${y}" r="16" fill="#fff" stroke="#F45C9B" stroke-width="4.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#D94B87" font-family="Poppins">${E.cycleDay}</text>
+</svg>`;
+}
+function preg(){const l=P(S.profile.pregLmp||K(today()));const days=Math.max(dd(today(),l),0);const w=Math.floor(days/7),d=days%7;const due=add(l,280);return{days,w,d,due,tri:w<14?1:w<28?2:3,left:dd(due,today())}}
+function storiesFor(E){
+  const ph=S.profile.goal==='embarazo'?'embarazo':E.none?'folicular':E.phase;
+  const base=STORIES[ph]||STORIES.folicular;
+  const tip=TIPS[(E.cycleDay||new Date().getDate())%TIPS.length];
+  const list=[{e:PH[ph].e,t:'Tu fase',sl:base},{e:'💌',t:'Tip del día',sl:[['💌','Tip de hoy',tip]]}];
+  if(S.profile.goal==='concebir')list.push({e:'🦢',t:'Fertilidad',sl:STORIES.fertil});
+  if(S.profile.goal==='embarazo'){const p=preg();const b=BABY[Math.min(Math.max(p.w,4),40)];list.push({e:b[0],t:`Semana ${p.w}`,sl:[[b[0],`Semana ${p.w}`,`Tu bebé mide como una ${b[1]} (${b[2]}${b[3]?', '+b[3]:''}).`]]})}
+  list.push({e:'🌬️',t:'Respira',sl:[['🌬️','Respira conmigo','Inhala 4 segundos… sostén 4… suelta en 6. Repite 5 veces. En Más → Respiración tienes la guía animada.']]},{e:'🎀',t:'Cuídate',sl:[['🎀','Recordatorio','Escucha a tu cuerpo. Si algo te preocupa, el Asistente te orienta sobre cuándo ir al médico.']]});
+  return list;
+}
+let STL=[];
+function vHoy(){
+  const pr=S.profile,E=engine(),sky=applySky();
+  const name=esc(pr.name||'');
+  const skyBtn=`<button class="sky-badge" data-a="cyclesky" title="Cambiar ambiente">${sky.label}</button>`;
+  if(pr.goal==='embarazo')return vHoyEmb(E,skyBtn);
+  if(E.none)return header(`Hola${name?', '+name:''} 🎀`,fmtL(today()),0,skyBtn)+`<div class="card lace" style="text-align:center"><div style="width:140px;margin:0 auto">${chibi({mood:'happy'})}</div><h2>Marca tu última regla</h2><p class="mut">Con eso empiezo a predecir tu ciclo con mucho cariño.</p><div class="row" style="justify-content:center"><button class="btn" data-a="tab" data-v="cal">Ir al calendario</button><button class="btn soft" data-a="view" data-v="armario">👗 Vestir chibi</button></div></div>`;
+  const ph=PH[E.phase];STL=storiesFor(E);
+  let big,lbl;
+  if(E.phase==='menstrual'){big=`Día ${E.cycleDay}`;lbl='de tu regla'}
+  else if(E.late>0){big=`${E.late} ${E.late===1?'día':'días'}`;lbl='de retraso'}
+  else{const n=dd(E.next,today());big=n===0?'Hoy':`${n} ${n===1?'día':'días'}`;lbl=n===0?'debería llegar tu regla':'para tu regla'}
+  const pb=prob(today(),E);
+  const conc=pr.goal==='concebir';
+  const strip=conc?`<div class="card lace"><h2>Probabilidad de embarazo</h2><div class="strip">${[...Array(7)].map((_,i)=>{const d=add(today(),i),p=prob(d,E);return `<div style="background:${p[1]};color:${p[0]==='Baja'?'var(--ink)':'#fff'}">${DIA[d.getDay()]}<b>${d.getDate()}</b>${p[0]}</div>`}).join('')}</div><p class="sm mut" style="margin:10px 0 0">Ovulación ${E.det?'detectada por '+E.det.m:'estimada'}: <b>${fmtL(E.ov)}</b></p></div>`:'';
+  return `${header(`Hola${name?', '+name:''} 🎀`,fmtL(today()),0,skyBtn)}
+<div class="stories">${STL.map((s,i)=>`<button class="st ${S.extra.seen[K(today())+i]?'seen':''}" data-a="story" data-v="${i}"><div class="ri"><div>${s.e}</div></div>${s.t}</button>`).join('')}</div>
+<div class="hero">${ring(E)}<div class="ctr"><div class="lbl">${conc?'Hoy: '+pb[0]+' prob.':'Día '+E.cycleDay+' del ciclo'}</div><div class="big">${big}</div><div class="lbl">${lbl}</div><div class="ph"><span class="pill" style="background:${ph.bg};color:${ph.c}">${ph.e} ${ph.n}</span></div></div></div>
+<div class="row" style="justify-content:center;margin-bottom:14px">${E.inPeriod?`${S.logs[K(today())]&&S.logs[K(today())].flow?'':`<button class="btn" data-a="pcont">🌹 Sigo con regla</button>`}<button class="btn soft" data-a="pend">🌷 Ya terminó</button>`:`<button class="btn" data-a="pstart">🌹 Me bajó hoy</button>`}<button class="btn soft" data-a="tab" data-v="log">🎀 Registrar hoy</button></div>
+<div class="card buddy lace"><div style="width:94px">${chibi(ph.o)}</div><div class="bubble" id="chibiMsg">${ph.msg}<div class="bubble-foot"><span>✨ Tócame</span><button class="btn soft sm" style="min-height:28px;padding:0 10px;font-size:11.5px" data-a="view" data-v="armario">👗 Ropita</button></div></div></div>
+${strip}
+<div class="mini"><div><b>${E.avgC}</b><span>días de ciclo</span></div><div><b>${E.avgP}</b><span>días de regla</span></div><div><b>${fmt(E.next)}</b><span>próxima regla</span></div></div>
+<div class="card" style="margin-top:14px"><h2>Tu ventana fértil</h2><p style="margin:0">${fmt(E.fS)} – ${fmt(E.fE)} · ovulación ${E.det?'<b>confirmada</b> por '+E.det.m:'estimada'} el <b>${fmt(E.ov)}</b></p>${E.irregular?'<p class="sm" style="margin:8px 0 0;color:var(--pe)">⚠️ Tus ciclos varían bastante, así que las predicciones son menos exactas.</p>':''}</div>
+${todaySummary()}`;
+}
+function todaySummary(){
+  const L=S.logs[K(today())];if(!L)return `<div class="card"><h2>Tu diario de hoy</h2><p class="mut" style="margin:0">Aún no escribiste nada hoy. Toca 🎀 para anotar cómo te sientes.</p></div>`;
+  const items=[];if(L.flow)items.push(lab(FLOW,L.flow));(L.sym||[]).forEach(v=>items.push(lab(SYM,v)));(L.mood||[]).forEach(v=>items.push(lab(MOOD,v)));if(L.dis)items.push(lab(DIS,L.dis));
+  return `<div class="card"><h2>Registrado hoy</h2><div class="chips">${items.map(x=>`<span class="chip on"><span class="e">${x[1]}</span>${x[2]}</span>`).join('')||'<span class="mut">Solo medidas.</span>'}</div></div>`;
+}
+function vHoyEmb(E,skyBtn){
+  const p=preg(),b=BABY[Math.min(Math.max(p.w,4),40)];STL=storiesFor(E);
+  const k=S.extra.kicks.slice(-1)[0];
+  return `${header(`Hola${S.profile.name?', '+esc(S.profile.name):''} 🧸`,fmtL(today()),0,skyBtn)}
+<div class="stories">${STL.map((s,i)=>`<button class="st" data-a="story" data-v="${i}"><div class="ri"><div>${s.e}</div></div>${s.t}</button>`).join('')}</div>
+<div class="hero">${ring(E)}<div class="ctr"><div class="lbl">Semana</div><div class="big" style="color:var(--pe)">${p.w}<span style="font-size:22px">+${p.d}</span></div><div class="lbl">${p.tri}.er trimestre</div><div class="ph"><span class="pill" style="background:var(--pebg)">${p.left>0?`faltan ${p.left} días`:'¡ya casi! 🎉'}</span></div></div></div>
+<div class="card lace" style="display:flex;gap:14px;align-items:center"><div style="font-size:60px;line-height:1">${p.w<4?'🌱':b[0]}</div><div><h2>Tu bebé es como una ${p.w<4?'semillita':b[1]}</h2><p class="mut" style="margin:0">${p.w<4?'Todavía está muy chiquito':`${b[2]}${b[3]?' · '+b[3]:''} aprox.`}</p></div></div>
+<div class="mini"><div><b>${fmt(p.due)}</b><span>fecha probable</span></div><div><b>${p.w}</b><span>semanas</span></div><div><b>${k?k.n:0}</b><span>últimas patadas</span></div></div>
+<div class="card buddy" style="margin-top:14px"><div style="width:94px">${chibi(PH.embarazo.o)}</div><div class="bubble" id="chibiMsg" style="background:var(--pebg)">${PH.embarazo.msg}<div class="bubble-foot"><span>✨ Tócame</span><button class="btn soft sm" style="min-height:28px;padding:0 10px;font-size:11.5px" data-a="view" data-v="armario">👗 Ropita</button></div></div></div>
+<div class="grid2"><button class="btn" style="background:var(--pe);border-color:#FFC4A3" data-a="view" data-v="emb">👣 Contar patadas</button><button class="btn soft" data-a="tab" data-v="log">🎀 Registrar</button></div>`;
+}
+function vArmario(){
+  const pr=S.profile;
+  const curOut=pr.outfit||'auto';
+  const curAcc=pr.acc||'auto';
+  const curHair=pr.hair||'#3A2430';
+  const curSky=pr.sky||'auto';
+  const E=engine();
+  const ph=(!E.none&&PH[E.phase])?PH[E.phase].o:PH.folicular.o;
+  return `${header('Guardarropa & Fondo','Personaliza a tu chibi y el ambiente',1)}
+<div class="wardrobe-stage">
+  <div style="width:140px;margin:0 auto">${chibi(ph)}</div>
+  <div class="sm mut" style="margin-top:4px">Toca a tu chibi para verla feliz ✨</div>
+</div>
+<div class="card">
+  <h2>👗 Vestiditos</h2>
+  <div class="grid3">${Object.entries(OUTFITS).map(([k,v])=>`<button class="swatch ${curOut===k?'on':''}" data-a="setoutfit" data-v="${k}"><span class="ico">${v.e}</span>${v.n}</button>`).join('')}</div>
+</div>
+<div class="card">
+  <h2>🎀 Accesorios</h2>
+  <div class="grid3">${Object.entries(ACCS).map(([k,v])=>`<button class="swatch ${curAcc===k?'on':''}" data-a="setacc" data-v="${k}"><span class="ico">${v.e}</span>${v.n}</button>`).join('')}</div>
+</div>
+<div class="card">
+  <h2>💇‍♀️ Color de cabello</h2>
+  <div class="chips">${[['#3A2430','Negro'],['#6B4430','Castaño'],['#A0683F','Miel'],['#E3B66B','Rubio'],['#B5452F','Pelirrojo'],['#FF85B8','Rosa pastel']].map(([v,n])=>`<button class="chip ${curHair===v?'on':''}" data-a="sethair" data-v="${v}"><span class="e" style="background:${v};border:1px solid #fff"></span>${n}</button>`).join('')}</div>
+</div>
+<div class="card">
+  <h2>🎨 Color de tu app</h2>
+  <div class="grid3">${Object.entries(TONES).map(([k,[n,c]])=>`<button class="swatch ${(pr.tone||'rosa')===k?'on':''}" data-a="settone" data-v="${k}"><span class="tone-dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
+</div>
+<div class="card">
+  <h2>🌤️ Fondo según la hora</h2>
+  <div class="grid2">${[['auto','✨','Automático (Día/Tarde/Noche)'],['day','☀️','Siempre Mañana dulce'],['sunset','🌅','Siempre Atardecer'],['night','🌙','Siempre Noche lunar']].map(([v,e,n])=>`<button class="swatch ${curSky===v?'on':''}" data-a="setsky" data-v="${v}"><span class="ico">${e}</span>${n}</button>`).join('')}</div>
+</div>`;
+}
+function vCal(){
+  const E=engine(),M=marks(E);const t=today();
+  if(!U.calM)U.calM=new Date(t.getFullYear(),t.getMonth(),1);
+  const m=U.calM,first=(m.getDay()+6)%7,days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  let cells='';['L','M','M','J','V','S','D'].forEach(d=>cells+=`<div class="dw">${d}</div>`);
+  for(let i=0;i<first;i++)cells+='<div></div>';
+  for(let i=1;i<=days;i++){const d=new Date(m.getFullYear(),m.getMonth(),i),k=K(d);let cl=S.profile.goal==='embarazo'?'':(M[k]||'');
+    if(k===K(t))cl+=' tod';const L=S.logs[k];const dot=L&&(L.sym&&L.sym.length||L.mood&&L.mood.length||L.temp)?'<i></i>':'';
+    cells+=`<button class="d ${cl}" data-a="${U.editP?'tglp':'pickday'}" data-v="${k}" aria-label="${fmtL(d)}">${i}${dot}</button>`}
+  return `${header('Calendario',U.editP?'Toca los días en que tuviste regla':'Toca un día para registrar')}
+<div class="card lace"><div class="cal-h"><button data-a="calm" data-v="-1" aria-label="Mes anterior">‹</button><h2 style="margin:0">${MES[m.getMonth()][0].toUpperCase()+MES[m.getMonth()].slice(1)} ${m.getFullYear()}</h2><button data-a="calm" data-v="1" aria-label="Mes siguiente">›</button></div>
+<div class="cal">${cells}</div>
+<div class="leg"><span style="--c:var(--co)">Regla</span><span style="--c:var(--cobg);">Regla prevista</span><span style="--c:var(--mibg)">Fértil</span><span style="--c:var(--mi)">Ovulación</span><span style="--c:var(--la)">Con registros</span></div></div>
+<button class="btn w ${U.editP?'':'soft'}" data-a="editp">${U.editP?'✅ Listo':'🌹 Editar días de regla'}</button>
+<p class="sm mut" style="text-align:center">Las fechas futuras son estimaciones.</p>`;
+}
+function chips(arr,g,L,multi){const cur=L[g];return `<div class="chips">${arr.map(([v,e,t])=>{const on=multi?(cur||[]).includes(v):cur===v;return `<button class="chip ${on?'on':''}" data-a="tg" data-v="${g}|${v}|${multi?1:0}" aria-pressed="${on}"><span class="e">${e}</span>${t}</button>`}).join('')}</div>`}
+function vLog(){
+  const k=U.sel,d=P(k),L=S.logs[k]||{};const unit=S.profile.unit||'C';
+  const tv=L.temp?(unit==='F'?(L.temp*9/5+32).toFixed(2):L.temp):'';
+  const emb=S.profile.goal==='embarazo';
+  return `${header('Mi diario','Se guarda solito al tocar 🎀')}
+<div class="dsw"><button data-a="seld" data-v="-1" aria-label="Día anterior">‹</button><b class="fd" style="font-size:18px;color:var(--pk-deep)">${k===K(today())?'Hoy · ':''}${fmtL(d)}</b><button data-a="seld" data-v="1" aria-label="Día siguiente" ${d>=today()?'disabled style="opacity:.3"':''}>›</button></div>
+${emb?'':`<div class="card sec"><h3>🌹 Regla</h3>${chips(FLOW,'flow',L)}</div>`}
+<div class="card sec"><h3>💭 Ánimo</h3>${chips(MOOD,'mood',L,1)}</div>
+<div class="card sec"><h3>🤒 Síntomas</h3>${chips(SYM,'sym',L,1)}</div>
+${emb?'':`<div class="card sec"><h3>💧 Flujo vaginal</h3>${chips(DIS,'dis',L)}</div>`}
+<div class="card sec"><h3>💞 Intimidad</h3>${chips(SEX,'sex',L,1)}</div>
+<div class="card sec"><h3>🧪 Pruebas</h3>${chips(TEST,'tests',L,1)}</div>
+<div class="card sec"><h3>💊 Medicamentos</h3>${chips(MED,'med',L,1)}</div>
+<div class="card sec"><h3>🩰 Actividad</h3>${chips(ACT,'act',L,1)}</div>
+<div class="card sec"><h3>📏 Medidas</h3>
+<div class="fld"><label for="f-temp">🌡️ Temp. basal (°${unit})</label><input id="f-temp" type="number" inputmode="decimal" step="0.01" data-f="temp" value="${tv}" placeholder="${unit==='F'?'97.70':'36.50'}"></div>
+<div class="fld"><label for="f-w">⚖️ Peso (kg)</label><input id="f-w" type="number" inputmode="decimal" step="0.1" data-f="weight" value="${L.weight||''}"></div>
+<div class="fld"><label for="f-s">😴 Sueño (horas)</label><input id="f-s" type="number" inputmode="decimal" step="0.5" data-f="sleep" value="${L.sleep||''}"></div>
+<div class="fld"><label>💧 Vasos de agua</label><div class="cnt"><button data-a="water" data-v="-1" aria-label="Menos">−</button><b style="min-width:2ch;text-align:center">${L.water||0}</b><button data-a="water" data-v="1" aria-label="Más">+</button></div></div></div>
+<div class="card sec"><h3>💌 Notas privadas</h3><textarea data-f="notes" placeholder="Escribe lo que quieras en tu diario…">${esc(L.notes||'')}</textarea></div>`;
+}
+/* --- análisis --- */
+function barsSvg(vals,labs,col){
+  if(!vals.length)return '<p class="mut sm">Aún no hay datos suficientes.</p>';
+  const W=340,H=170,mx=Math.max(...vals)*1.15,bw=Math.min(36,(W-20)/vals.length-8);
+  return `<svg class="ch" viewBox="0 0 ${W} ${H+30}">${vals.map((v,i)=>{const x=10+i*((W-20)/vals.length)+(((W-20)/vals.length)-bw)/2,h=v/mx*H;return `<rect x="${x}" y="${H-h+8}" width="${bw}" height="${h}" rx="${bw/2.4}" fill="${col}"/><text x="${x+bw/2}" y="${H-h+2}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${v}</text><text x="${x+bw/2}" y="${H+24}" text-anchor="middle" font-size="10.5" fill="var(--mut)">${esc(labs[i])}</text>`}).join('')}</svg>`;
+}
+function lineSvg(pts,col,opt={}){
+  if(pts.length<2)return '<p class="mut sm">Registra al menos 2 días para ver la curva.</p>';
+  const W=340,H=160,ys=pts.map(p=>p.y),mn=Math.min(...ys)-.15,mx=Math.max(...ys)+.15,xs=pts.map(p=>p.x),x0=Math.min(...xs),x1=Math.max(...xs)||1;
+  const X=x=>14+(x-x0)/Math.max(x1-x0,1)*(W-28),Y=y=>10+(1-(y-mn)/(mx-mn||1))*H;
+  let d=`M${X(pts[0].x)} ${Y(pts[0].y)}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],cx=(X(a.x)+X(b.x))/2;d+=` C${cx} ${Y(a.y)} ${cx} ${Y(b.y)} ${X(b.x)} ${Y(b.y)}`}
+  return `<svg class="ch" viewBox="0 0 ${W} ${H+34}">${opt.cover?`<line x1="10" x2="${W-10}" y1="${Y(opt.cover)}" y2="${Y(opt.cover)}" stroke="var(--la)" stroke-dasharray="5 5"/><text x="${W-12}" y="${Y(opt.cover)-5}" text-anchor="end" font-size="10.5" fill="var(--la)">línea base ${opt.cover.toFixed(2)}</text>`:''}
+<path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.hi?5.5:4}" fill="${p.hi?'var(--mi)':'#fff'}" stroke="${col}" stroke-width="2.5"/>`).join('')}
+<text x="14" y="${H+30}" font-size="11" fill="var(--mut)">${esc(opt.l0||'')}</text><text x="${W-14}" y="${H+30}" text-anchor="end" font-size="11" fill="var(--mut)">${esc(opt.l1||'')}</text><text x="14" y="14" font-size="11" fill="var(--mut)">${(mx-.15).toFixed(1)}</text><text x="14" y="${H+6}" font-size="11" fill="var(--mut)">${(mn+.15).toFixed(1)}</text></svg>`;
+}
+function freq(field,arr,since){const c={};for(const k in S.logs){if(since&&k<since)continue;const v=S.logs[k][field];(Array.isArray(v)?v:v?[v]:[]).forEach(x=>c[x]=(c[x]||0)+1)}
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([v,n])=>[lab(arr,v),n])}
+function hbars(list,col){if(!list.length)return '<p class="mut sm">Aún no hay registros.</p>';const mx=list[0][1];return `<div class="bars">${list.map(([l,n])=>`<div class="r"><span>${l[1]} ${l[2]}</span><span class="t"><i style="width:${n/mx*100}%;--c:${col}"></i></span><b class="n">${n}</b></div>`).join('')}</div>`}
+function bbtPts(E){if(E.none)return{pts:[]};const pts=[];for(let d=new Date(E.start);d<=today();d=add(d,1)){const L=S.logs[K(d)];if(L&&L.temp)pts.push({x:dd(d,E.start)+1,y:+L.temp,hi:E.det&&E.det.cover&&d>E.det.date})}return{pts,cover:E.det&&E.det.cover}}
+function vStats(){
+  const E=engine();const cs=E.cycles.slice(-8);const since=K(add(today(),-180));
+  const b=bbtPts(E);const ws=Object.keys(S.logs).filter(k=>S.logs[k].weight).sort().slice(-20).map((k,i)=>({x:i,y:+S.logs[k].weight}));
+  return `${header('Análisis','Tus patrones de los últimos meses')}
+<div class="mini" style="margin-bottom:14px"><div><b>${E.avgC}</b><span>ciclo promedio</span></div><div><b>${E.avgP}</b><span>regla promedio</span></div><div><b>${E.cycles.length}</b><span>ciclos registrados</span></div></div>
+<div class="card"><h2>Duración de tus ciclos</h2>${barsSvg(cs.map(c=>c.len),cs.map(c=>fmt(P(c.start))),'var(--pk)')}<p class="sm mut" style="margin:0">Normal en adultas: 21 a 35 días.</p></div>
+<div class="card"><h2>Días de regla</h2>${barsSvg(E.Ps?E.Ps.slice(-8).map(p=>p.len):[],E.Ps?E.Ps.slice(-8).map(p=>fmt(P(p.start))):[],'var(--co)')}</div>
+<div class="card"><h2>Temperatura basal · ciclo actual</h2>${lineSvg(b.pts,'var(--la)',{cover:b.cover,l0:'día 1',l1:'día '+(E.cycleDay||'')})}${E.det?`<p class="sm" style="margin:0">✅ Ovulación detectada por ${E.det.m}: <b>${fmtL(E.det.date)}</b></p>`:'<p class="sm mut" style="margin:0">Registra tu temperatura cada mañana para confirmar la ovulación.</p>'}</div>
+<div class="card"><h2>Síntomas más frecuentes</h2>${hbars(freq('sym',SYM,since),'var(--pk)')}</div>
+<div class="card"><h2>Tu ánimo</h2>${hbars(freq('mood',MOOD,since),'var(--la)')}</div>
+<div class="card"><h2>Peso</h2>${lineSvg(ws,'var(--pe)',{l0:'',l1:'último'})}</div>
+<button class="btn w" data-a="view" data-v="check">🔍 Revisar mis patrones</button>`;
+}
+/* --- más --- */
+function vMas(){
+  const t=(v,e,b,ti,s)=>`<button class="tile" data-a="view" data-v="${v}"><span class="ic" style="--b:${b}">${e}</span><span><b>${ti}</b><br><small>${s}</small></span></button>`;
+  return `${header('Más cositas','Todo gratis, todo tuyo 🎀')}
+<div class="card buddy lace"><div style="width:86px">${chibi({doctor:1,top:'#FF9EC6',dress:'#FFF',acc:'glasses',mood:'happy'})}</div><div class="bubble" id="chibiMsg">¿Algo te preocupa? Pregúntale al asistente 🩺<div class="bubble-foot"><span>✨ Tócame</span><button class="btn soft sm" style="min-height:28px;padding:0 10px;font-size:11.5px" data-a="view" data-v="armario">👗 Guardarropa</button></div></div></div>
+<div class="tiles">
+${t('armario','👗','var(--pkbg)','Guardarropa','Ropita, lazos y fondos')}
+${t('chat','🩺','var(--labg)','Asistente','Te orienta con preguntas')}
+${t('check','🔍','var(--pkbg)','Mis patrones','Revisa señales de SOP o endometriosis')}
+${t('report','📄','var(--mibg)','Informe médico','PDF de 6 meses para tu doctora')}
+${t('lib','📚','var(--pebg)','Biblioteca','Artículos por tema')}
+${t('pareja','💌','var(--pkbg)','Modo pareja','Comparte solo lo básico')}
+${t('emb','🧸','var(--pebg)','Embarazo','Patadas y contracciones')}
+${t('breath','🌬️','var(--mibg)','Respiración','Meditación guiada')}
+${t('modo','🔄','var(--labg)','Cambiar modo','Ciclo · Concebir · Embarazo')}
+${t('ajustes','⚙️','var(--pkbg)','Ajustes','Datos, PIN, respaldo')}
+${t('aviso','ℹ️','var(--labg)','Aviso médico','Léelo una vez')}
+</div>`;
+}
+function vChat(){
+  const c=U.chat;
+  if(!c)return `${header('Asistente','Preguntas guiadas, sin inventar diagnósticos',1)}<div class="card buddy"><div style="width:84px">${chibi({doctor:1,top:'#FF9EC6',acc:'glasses'})}</div><div class="bubble">Hola, te haré unas preguntitas y te diré si conviene ir al médico. No reemplazo a una doctora 💗</div></div>
+<div class="opts">${Object.entries(TREES).map(([k,v])=>`<button class="btn soft" data-a="chat" data-v="${k}">${v.e} ${v.t}</button>`).join('')}</div>`;
+  const tr=TREES[c.tree],E=engine();
+  let html=c.hist.map(h=>`<div class="msg ${h.me?'me':h.u?'bot urg':'bot'}">${esc(h.t)}</div>`).join('');
+  if(c.res){const r=tr.R[c.res];const col={urg:'var(--co)',cons:'var(--pe)',info:'var(--mi)'}[r[0]];
+    html+=`<div class="card lvl" style="--c:${col}"><b class="fd" style="font-size:17px">${{urg:'🚨 Urgente',cons:'👩‍⚕️ Consulta recomendada',info:'💡 Para que sepas'}[r[0]]}</b><p style="margin:6px 0 0">${esc(r[1])}</p></div>${histNote(c.tree,E)}<p class="sm mut">Esto es solo orientación informativa y no es un diagnóstico.</p><div class="row"><button class="btn" data-a="chat" data-v="${c.tree}">Empezar de nuevo</button><button class="btn soft" data-a="chatx">Otro tema</button></div>`}
+  else{const n=tr.n[c.node];html+=`<div class="opts">${n.o.map(([l,nx],i)=>`<button class="btn soft" data-a="ans" data-v="${i}">${esc(l)}</button>`).join('')}</div>`}
+  return `${header(tr.e+' '+tr.t,'Asistente',1)}${html}`;
+}
+function histNote(tree,E){
+  const s=K(add(today(),-90));let f=0,pain=0,heavy=0;
+  for(const k in S.logs){if(k<s)continue;const L=S.logs[k];if((L.sym||[]).includes('colicos_f'))f++;if((L.sym||[]).includes('pelvico'))pain++;if(L.flow==='abundante')heavy++}
+  const lines=[];if(!E.none){lines.push(`Ciclo promedio: ${E.avgC} días`);if(E.late>0)lines.push(`Retraso actual: ${E.late} días`)}
+  if(f)lines.push(`Cólicos muy fuertes registrados: ${f} días en 3 meses`);if(pain)lines.push(`Dolor pélvico: ${pain} días`);if(heavy)lines.push(`Días de regla abundante: ${heavy}`);
+  return lines.length?`<div class="card"><b>📊 Tu historial (últimos 3 meses)</b><ul style="margin:6px 0 0;padding-left:20px">${lines.map(l=>`<li>${l}</li>`).join('')}</ul></div>`:'';
+}
+function checker(){
+  const E=engine(),cs=E.cycles.slice(-6),out=[];
+  if(cs.length<2)return{need:true};
+  const per=c=>{const r=[];for(let d=P(c.start);d<P(c.next);d=add(d,1))r.push(S.logs[K(d)]||{});return r};
+  let sop=0,endo=0,heavy=0;const why={sop:[],endo:[],heavy:[]};
+  const long=cs.filter(c=>c.len>35).length;if(long>=2){sop+=3;why.sop.push(`${long} ciclos de más de 35 días`)}
+  const lens=cs.map(c=>c.len);if(Math.max(...lens)-Math.min(...lens)>9){sop+=2;why.sop.push('ciclos muy irregulares')}
+  const hasIn=(c,s)=>per(c).some(L=>(L.sym||[]).includes(s));
+  const cnt=s=>cs.filter(c=>hasIn(c,s)).length;
+  if(cnt('acne')>=cs.length/2){sop+=1;why.sop.push('acné frecuente')}
+  if(cnt('vello')){sop+=2;why.sop.push('más vello')}
+  if(cnt('caida')>=2){sop+=1;why.sop.push('caída de cabello')}
+  const cf=cnt('colicos_f');if(cf>=2){endo+=3;why.endo.push(`cólicos muy fuertes en ${cf} ciclos`)}
+  if(cnt('dolor_sexo')){endo+=2;why.endo.push('dolor en las relaciones')}
+  if(cnt('dolor_defecar')){endo+=2;why.endo.push('dolor al ir al baño')}
+  if(cnt('pelvico')>=2){endo+=1;why.endo.push('dolor pélvico repetido')}
+  const lp=E.Ps.slice(-6).filter(p=>p.len>7).length;if(lp>=2){heavy+=3;why.heavy.push(`${lp} reglas de más de 7 días`)}
+  const hv=cs.filter(c=>per(c).filter(L=>L.flow==='abundante').length>=3).length;if(hv>=2){heavy+=2;why.heavy.push('varios días abundantes por regla')}
+  const short=cs.filter(c=>c.len<21).length;
+  const lv=s=>s>=4?['Te recomendamos consultar','var(--co)']:s>=2?['Vale la pena comentarlo','var(--pe)']:['Sin señales llamativas','var(--mi)'];
+  out.push({t:'Señales relacionadas con SOP',s:sop,w:why.sop,l:lv(sop)},{t:'Señales relacionadas con endometriosis',s:endo,w:why.endo,l:lv(endo)},{t:'Sangrado abundante o prolongado',s:heavy,w:why.heavy,l:lv(heavy)});
+  if(short>=2)out.push({t:'Ciclos cortos',s:3,w:[`${short} ciclos de menos de 21 días`],l:lv(3)});
+  return{out,n:cs.length};
+}
+function vCheck(){
+  const r=checker();
+  if(r.need)return `${header('Mis patrones','Comprobador de síntomas',1)}<div class="card lace" style="text-align:center"><div style="width:120px;margin:0 auto">${chibi({mood:'calm',acc:'glasses'})}</div><h2>Necesito más datos</h2><p class="mut">Registra al menos 2 o 3 ciclos completos con tus síntomas y te muestro tus patrones.</p></div>`;
+  return `${header('Mis patrones',`Analicé tus últimos ${r.n} ciclos`,1)}
+${r.out.map(o=>`<div class="card lvl" style="--c:${o.l[1]}"><h2>${o.t}</h2><span class="pill" style="background:var(--bg);color:${o.l[1]}">${o.l[0]}</span>${o.w.length?`<ul style="margin:10px 0 0;padding-left:20px">${o.w.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`).join('')}
+<div class="disc">Esto no es un diagnóstico. Solo junta lo que registraste para que lo converses con un especialista. Lleva tu informe médico a la consulta.</div>
+<button class="btn w" style="margin-top:14px" data-a="view" data-v="report">📄 Crear informe médico</button>`;
+}
+function reportData(){
+  const E=engine(),since=add(today(),-183),sk=K(since);
+  const cs=E.cycles.filter(c=>c.start>=sk),ps=(E.Ps||[]).filter(p=>p.start>=sk);
+  const syms=freq('sym',SYM,sk).slice(0,8);const moods=freq('mood',MOOD,sk).slice(0,5);
+  const temps=Object.keys(S.logs).filter(k=>k>=sk&&S.logs[k].temp).sort().map(k=>({k,t:+S.logs[k].temp}));
+  return{E,since,cs,ps,syms,moods,temps};
+}
+function vReport(){
+  const R=reportData(),E=R.E;
+  return `${header('Informe médico','Últimos 6 meses',1)}
+<div class="card lace"><h2>${esc(S.profile.name||'Paciente')}</h2><p class="sm mut" style="margin:0">${fmtL(R.since)} → ${fmtL(today())}</p>
+<div class="mini" style="margin-top:10px"><div><b>${E.avgC||'–'}</b><span>ciclo prom.</span></div><div><b>${R.ps.length?(avg(R.ps.map(p=>p.len))).toFixed(1):'–'}</b><span>días de sangrado</span></div><div><b>${R.cs.length}</b><span>ciclos</span></div></div></div>
+<div class="card"><h2>Duración de ciclos</h2>${barsSvg(R.cs.map(c=>c.len),R.cs.map(c=>fmt(P(c.start))),'var(--pk)')}</div>
+<div class="card"><h2>Temperatura basal</h2>${lineSvg(R.temps.map((x,i)=>({x:i,y:x.t})),'var(--la)',{l0:R.temps[0]?fmt(P(R.temps[0].k)):'',l1:R.temps.length?fmt(P(R.temps[R.temps.length-1].k)):''})}</div>
+<div class="card"><h2>Síntomas principales</h2>${hbars(R.syms,'var(--pk)')}</div>
+<div class="${NAT?'grid2':''}"><button class="btn w" data-a="pdf" data-v="save">⬇️ Guardar PDF</button>${NAT?'<button class="btn w" data-a="pdf" data-v="share">💌 Enviar PDF</button>':''}</div>
+<p class="sm mut" style="text-align:center">Puedes mandarlo por WhatsApp o correo a tu ginecóloga.</p>
+<button class="btn soft w" data-a="copyrep">📋 Copiar resumen en texto</button>`;
+}
+function reportText(){const R=reportData(),E=R.E;return `Informe Lunita — ${S.profile.name||''}\nPeriodo: ${fmtL(R.since)} a ${fmtL(today())}\nCiclo promedio: ${E.avgC} días · Regla promedio: ${E.avgP} días\nCiclos: ${R.cs.map(c=>`${c.start} (${c.len} d)`).join(', ')||'—'}\nReglas: ${R.ps.map(p=>`${p.start} (${p.len} d)`).join(', ')||'—'}\nSíntomas frecuentes: ${R.syms.map(([l,n])=>`${l[2]} ${n}`).join(', ')||'—'}\nÁnimo: ${R.moods.map(([l,n])=>`${l[2]} ${n}`).join(', ')||'—'}\n\nGenerado por la usuaria; informativo, no es un diagnóstico.`}
+function vLib(){
+  const tags=['todas',...new Set(ARTS.flatMap(a=>a.tags))];const f=U.tag||'todas';
+  return `${header('Biblioteca','Aprende sobre tu cuerpo',1)}
+<div class="chips" style="margin-bottom:14px">${tags.map(t=>`<button class="chip ${t===f?'on':''}" style="padding-left:14px" data-a="tagf" data-v="${t}">#${t}</button>`).join('')}</div>
+${ARTS.filter(a=>f==='todas'||a.tags.includes(f)).map(a=>`<button class="card" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left" data-a="art" data-v="${a.id}"><span style="font-size:32px">${a.e}</span><span><b class="fd" style="font-size:16px">${a.t}</b><br>${a.tags.map(t=>`<span class="tag">#${t}</span>`).join('')}</span></button>`).join('')}`;
+}
+function vArt(){const a=ARTS.find(x=>x.id===U.art);return `${header(a.e+' '+a.t,a.tags.map(t=>'#'+t).join(' '),1)}<div class="card art">${a.b.map(p=>p.startsWith('<ul')?p:`<p>${p}</p>`).join('')}</div><p class="sm mut">Contenido educativo. Ante dudas, consulta a tu médico.</p>`}
+function vPareja(){
+  const E=engine(),code=S.extra.pcode;
+  return `${header('Modo pareja','Comparte solo lo básico',1)}
+<div class="card lace"><h2>💌 Lo que verá tu pareja</h2><p class="sm" style="margin:0">Tu fase, tus días fértiles, tu nivel de energía y consejos para apoyarte. <b>Nunca</b> tus notas, síntomas ni tu vida íntima.</p></div>
+${!CLOUD?`<div class="card" style="text-align:center"><h2>💌 Envíale tu tarjeta</h2><p class="sm mut" style="margin:0">En la app de tu celular, la forma más fácil es mandarle cada día tu tarjetita por WhatsApp con el botón de abajo.</p></div>`:`<div class="card" style="text-align:center"><h2>Tu código</h2>${code?`<div class="fd" style="font-size:40px;letter-spacing:6px;color:var(--pk-deep);margin:8px 0">${code}</div><p class="sm mut">Tu pareja abre este mismo enlace de Lunita en su celular, entra a Más → Modo pareja y escribe el código.</p><button class="btn soft" data-a="pcode0">Dejar de compartir</button>`:`<p class="mut">Aún no compartes nada.</p><button class="btn" data-a="pcode1">Crear código de 6 dígitos</button>`}</div>`}
+</div>
+<div class="card"><h2>Mensaje para hoy</h2><p class="sm" style="white-space:pre-line;margin:0 0 10px">${esc(partnerText(E))}</p><button class="btn soft w" data-a="copyp">${NAT?'💌 Enviar por WhatsApp':'📋 Copiar para WhatsApp'}</button></div>
+${CLOUD?'':'<!--'}<div class="card"><h2>¿Eres la pareja?</h2><div class="row"><input id="pc" inputmode="numeric" maxlength="6" placeholder="Código" style="flex:1;min-height:46px;border-radius:16px;border:1.5px solid var(--card-border);background:var(--cream);padding:0 12px;font-size:16px"><button class="btn" data-a="pview">Ver</button></div><div id="pout"></div></div>${CLOUD?'':'-->'}`;
+}
+const PTIPS={menstrual:['Ofrécele agüita tibia o una bolsa de calor 🔥','Ayuda con las tareas de la casa','Ten paciencia si está cansada'],folicular:['Propón un plan divertido 🎉','Buen momento para salir juntos'],fertil:['Si buscan bebé, estos son los días clave 🌷','Si no buscan, usen protección'],ovulacion:['Día de ovulación estimado 🦢','Si no buscan bebé, usen protección'],lutea:['Puede sentirse más sensible: escúchala 💜','Un snack rico y un abrazo ayudan'],retraso:['Su regla se retrasó: acompáñala sin presión 🤝'],embarazo:['Acompáñala a sus controles 🧡','Cuida que descanse y tome agua']};
+function partnerInfo(E){
+  if(S.profile.goal==='embarazo'){const p=preg();return{phase:'embarazo',n:`Semana ${p.w} de embarazo`,energy:'variable',tips:PTIPS.embarazo}}
+  if(E.none)return null;
+  const en={menstrual:'baja 🔋',folicular:'subiendo ✨',fertil:'alta 🌷',ovulacion:'alta 🦢',lutea:'bajando 🌙',retraso:'variable'}[E.phase];
+  return{phase:E.phase,n:PH[E.phase].n,day:E.cycleDay,next:K(E.next),fS:K(E.fS),fE:K(E.fE),energy:en,tips:PTIPS[E.phase]};
+}
+function partnerText(E){const i=partnerInfo(E);if(!i)return 'Aún no hay datos de ciclo.';return `🎀 ${S.profile.name||'Ella'} hoy: ${i.n}${i.day?` (día ${i.day})`:''}\nEnergía: ${i.energy}${i.fS?`\nDías fértiles: ${fmt(P(i.fS))} – ${fmt(P(i.fE))}\nPróxima regla: ${fmt(P(i.next))}`:''}\n\nCómo apoyarla:\n• ${i.tips.join('\n• ')}`}
+let lastPartner='';
+async function pushPartner(){
+  if(!CLOUD||!S.extra.pcode)return;const i=partnerInfo(engine());if(!i)return;
+  const body={name:S.profile.name||'',...i,u:K(today())};const s=JSON.stringify(body);if(s===lastPartner)return;
+  try{await CLOUD.doc('pareja/'+S.extra.pcode).set(body);lastPartner=s}catch(e){}
+}
+function vEmb(){
+  const ks=S.extra.kicks,act=U.kick,ct=S.extra.contr.slice(-8).reverse();
+  return `${header('Embarazo','Patadas y contracciones',1)}
+<div class="card lace" style="text-align:center"><h2>👣 Contador de patadas</h2>
+${act?`<div class="fd" style="font-size:64px;color:var(--pe)">${act.n}</div><p class="mut" style="margin:0 0 10px">movimientos · desde las ${new Date(act.s).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</p><button class="btn w" style="background:var(--pe);min-height:80px;font-size:22px" data-a="kick">👶 ¡Se movió!</button><button class="btn soft w" style="margin-top:10px" data-a="kickend">Terminar sesión</button>`:`<p class="mut">Acuéstate de lado y toca el botón cada vez que sientas a tu bebé moverse.</p><button class="btn" style="background:var(--pe)" data-a="kickst">Empezar a contar</button>`}
+<p class="sm mut" style="margin:12px 0 0">Una referencia común es sentir 10 movimientos en 2 horas. Lo más importante: si notas que se mueve menos de lo habitual, consulta de inmediato.</p></div>
+${ks.length?`<div class="card"><h2>Sesiones anteriores</h2>${ks.slice(-6).reverse().map(k=>`<div class="fld"><span>${fmtL(new Date(k.s))}</span><b>${k.n} en ${Math.max(1,Math.round(k.min))} min</b></div>`).join('')}</div>`:''}
+<div class="card" style="text-align:center"><h2>⏱️ Contracciones</h2>${U.ctr?`<div class="fd" style="font-size:44px;color:var(--pe)" id="ctT">0:00</div><button class="btn w" data-a="ctstop">Terminó la contracción</button>`:`<button class="btn" style="background:var(--pe)" data-a="ctstart">Empezó una contracción</button>`}
+${ct.length?`<div style="text-align:left;margin-top:12px">${ct.map((c,i)=>{const prev=ct[i+1];return `<div class="fld"><span>${new Date(c.s).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</span><span>dura ${Math.round(c.d)} s${prev?` · cada ${Math.round((c.s-prev.s)/60000)} min`:''}</span></div>`}).join('')}</div>`:''}
+<p class="sm mut" style="margin:12px 0 0">Si son regulares y antes de las 37 semanas, o si rompes bolsa o sangras, ve al hospital.</p></div>`;
+}
+function vBreath(){return `${header('Respiración','Calma en 2 minutos',1)}<div class="card lace" style="text-align:center"><div class="breath" id="br">Toca para empezar</div><button class="btn" data-a="breath">${U.br?'Detener':'Empezar'}</button><p class="mut sm">Inhala 4 s · sostén 4 s · exhala 6 s</p></div>`}
+function vModo(){const g=S.profile.goal;const o=(v,e,t,s)=>`<button class="goal ${g===v?'on':''}" data-a="goal" data-v="${v}"><span class="e">${e}</span><span><b class="fd" style="font-size:17px">${t}</b><br><small class="mut">${s}</small></span></button>`;
+  return `${header('Cambiar modo','Lunita se adapta a ti',1)}<div style="display:grid;gap:12px">${o('ciclo','🎀','Seguir mi ciclo','Predicción de regla y síntomas')}${o('concebir','🦢','Quiero concebir','Ovulación, temperatura y probabilidad')}${o('embarazo','🧸','Estoy embarazada','Semana a semana y patadas')}</div>
+${g==='embarazo'?`<div class="card set" style="margin-top:14px"><label class="fd" for="lmp">Primer día de tu última regla</label><input type="date" id="lmp" data-p="pregLmp" value="${S.profile.pregLmp||''}" max="${K(today())}" style="margin-top:8px"></div>`:''}`}
+function vAjustes(){const p=S.profile;
+  return `${header('Ajustes','',1)}
+<div class="card set" style="display:grid;gap:12px">
+<label><b>Tu nombre o apodo</b><input data-p="name" value="${esc(p.name||'')}" maxlength="30"></label>
+<label><b>Duración habitual del ciclo (días)</b><input type="number" data-p="cycleLen" value="${p.cycleLen}" min="15" max="60"></label>
+<label><b>Duración habitual de la regla (días)</b><input type="number" data-p="periodLen" value="${p.periodLen}" min="1" max="12"></label>
+<label><b>Temperatura</b><select data-p="unit"><option value="C" ${p.unit!=='F'?'selected':''}>Celsius °C</option><option value="F" ${p.unit==='F'?'selected':''}>Fahrenheit °F</option></select></label>
+<label><b>Color de la app</b><select data-p="tone">${Object.entries(TONES).map(([k,[n]])=>`<option value="${k}" ${(p.tone||'rosa')===k?'selected':''}>${n}</option>`).join('')}</select></label>
+<label><b>Fondo de pantalla</b><select data-p="sky"><option value="auto" ${(p.sky||'auto')==='auto'?'selected':''}>Automático según la hora</option><option value="day" ${p.sky==='day'?'selected':''}>☀️ Mañana dulce</option><option value="sunset" ${p.sky==='sunset'?'selected':''}>🌅 Atardecer</option><option value="night" ${p.sky==='night'?'selected':''}>🌙 Noche lunar</option></select></label>
+</div>
+${NAT?`<div class="card"><h2>🔔 Recordatorios</h2>
+<div class="switch"><span>Recordarme anotar mi día</span><button class="tg ${S.profile.remind!==false?'on':''}" data-a="tgset" data-v="remind" aria-label="Recordatorio diario"></button></div>
+<label class="switch set"><span>Hora del recordatorio</span><select data-p="remindH" style="width:120px">${[...Array(24)].map((_,h)=>`<option value="${h}" ${(+(S.profile.remindH??21))===h?'selected':''}>${pad(h)}:00</option>`).join('')}</select></label>
+<div class="switch"><span>Avisos de regla y días fértiles</span><button class="tg ${S.profile.alerts!==false?'on':''}" data-a="tgset" data-v="alerts" aria-label="Avisos del ciclo"></button></div>
+<p class="sm mut" style="margin:6px 0 0">Si no te llegan, revisa que Lunita tenga permiso de notificaciones en los ajustes del celular.</p></div>`:''}
+<div class="card"><h2>👗 Guardarropa</h2><p class="sm mut">Elige el vestidito, accesorios y color de pelo de tu chibi.</p><button class="btn soft w" data-a="view" data-v="armario">Abrir guardarropa</button></div>
+<div class="card"><h2>🔒 PIN</h2><p class="sm mut">Pide un PIN de 4 números al abrir. Es un bloqueo simple para que nadie mire tu diario sin permiso.</p>${p.pin?'<button class="btn soft" data-a="pinoff">Quitar PIN</button>':'<button class="btn soft" data-a="pinon">Poner PIN</button>'}</div>
+<div class="card"><h2>🎀 Tus datos</h2><p class="sm">${cloudState==='cloud'?'✅ Guardados en tu cuenta, privados.': '📱 Guardados solo en este celular, sin internet y sin anuncios. Haz un respaldo de vez en cuando (por ejemplo, antes de cambiar de celular).'}</p>
+<div class="grid2"><button class="btn soft" data-a="bk">⬇️ Respaldo</button><label class="btn soft">⬆️ Restaurar<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
+<button class="btn soft w" style="margin-top:10px;color:var(--co)" data-a="wipe">🗑️ Borrar todos mis datos</button></div>`}
+function vAviso(){return `${header('Aviso médico','',1)}<div class="card lace"><div style="width:120px;margin:0 auto">${chibi({doctor:1,top:'#FF9EC6',acc:'glasses'})}</div><p class="disc">Esta aplicación tiene fines exclusivamente informativos y educativos. No sustituye el consejo, diagnóstico o tratamiento médico profesional, ni debe utilizarse como método anticonceptivo.</p><p class="sm">Las predicciones son estimaciones basadas en lo que registras. El asistente usa preguntas fijas revisables; no inventa diagnósticos.</p><p class="sm">Ante una emergencia, acude al servicio de salud más cercano.</p></div>`}
+
+/* --- onboarding / pin --- */
+let OB={step:0,goal:'ciclo',name:'',last:'',pl:5,cl:28};
+function vOnb(){
+  const st=OB.step;
+  if(st===0)return `<div class="ob"><div style="width:170px;margin:0 auto">${chibi({acc:'bow',mood:'happy'})}</div><h1 style="font-size:38px;color:var(--pk-deep)">Lunita 🎀</h1><p class="mut" style="margin:0">Tu ciclo, tu cuerpo, tu diario lunar 🌙<br>Todo gratis, todo privado.</p><input id="ob-n" placeholder="¿Cómo te llamo?" value="${esc(OB.name)}" maxlength="30"><button class="btn w" data-a="ob" data-v="1">Empezar ✨</button></div>`;
+  if(st===1){const o=(v,e,t,s)=>`<button class="goal ${OB.goal===v?'on':''}" data-a="obg" data-v="${v}"><span class="e">${e}</span><span><b class="fd" style="font-size:17px">${t}</b><br><small class="mut">${s}</small></span></button>`;
+   return `<div class="ob"><h1>¿Para qué usarás Lunita?</h1><div style="display:grid;gap:12px">${o('ciclo','🎀','Seguir mi ciclo','Predicción de regla y síntomas')}${o('concebir','🦢','Quiero concebir','Ovulación y días fértiles')}${o('embarazo','🧸','Estoy embarazada','Semana a semana')}</div><button class="btn w" data-a="ob" data-v="2">Siguiente</button></div>`}
+  if(st===2)return `<div class="ob set" style="text-align:left"><h1 style="text-align:center">¿Cuándo empezó tu última regla?</h1>
+<label><b>Primer día de tu última regla</b><input type="date" id="ob-l" value="${OB.last||''}" max="${K(today())}"></label>
+${OB.goal==='embarazo'?'':`<label><b>¿Cuántos días te dura?</b><input type="number" id="ob-pl" value="${OB.pl}" min="1" max="12"></label><label><b>¿Cada cuántos días te baja?</b><input type="number" id="ob-cl" value="${OB.cl}" min="15" max="60"></label><p class="sm mut" style="margin:0">Si no sabes, deja 28. Lunita aprende de tus registros.</p>`}
+<button class="btn w" data-a="ob" data-v="3">Siguiente</button></div>`;
+  return `<div class="ob"><div style="width:130px;margin:0 auto">${chibi({doctor:1,top:'#FF9EC6',acc:'glasses'})}</div><h1>Antes de empezar 💗</h1><p class="disc" style="text-align:left">Esta aplicación tiene fines exclusivamente informativos y educativos. No sustituye el consejo, diagnóstico o tratamiento médico profesional, ni debe utilizarse como método anticonceptivo.</p><button class="btn w" data-a="obdone">Entiendo, ¡vamos! 🎀</button></div>`;
+}
+let PINB='';
+function vPin(){return `<div class="ob"><div style="width:120px;margin:0 auto">${chibi({acc:'heart'})}</div><h1>Hola de nuevo 🎀</h1><p class="mut" style="margin:0">${U.pinSet?'Elige un PIN de 4 números':'Escribe tu PIN'}</p><div class="pin">${[0,1,2,3].map(i=>`<i class="${i<PINB.length?'f':''}"></i>`).join('')}</div><div class="kp">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(n=>n===''?'<span></span>':`<button data-a="pk" data-v="${n}">${n}</button>`).join('')}</div>${U.pinSet?'<button class="btn soft" data-a="pincancel">Cancelar</button>':''}</div>`}
+
+/* ================= render ================= */
+const VIEWS={armario:vArmario,chat:vChat,check:vCheck,report:vReport,lib:vLib,art:vArt,pareja:vPareja,emb:vEmb,breath:vBreath,modo:vModo,ajustes:vAjustes,aviso:vAviso};
+function render(){
+  applySky();buildDecor();
+  if(S.profile)try{syncReminders()}catch(e){}
+  const nav=$('#nav');
+  if(!S.profile){nav.hidden=true;app.innerHTML=vOnb();return}
+  if(U.locked||U.pinSet){nav.hidden=true;app.innerHTML=vPin();return}
+  nav.hidden=false;
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===U.tab&&!U.view&&U.tab!=='log'));
+  let h;
+  try{h=U.view?VIEWS[U.view]():{hoy:vHoy,cal:vCal,log:vLog,stats:vStats,mas:vMas}[U.tab]()}
+  catch(e){console.error(e);h=`<div class="card"><h2>Ups 🙈</h2><p>Algo salió mal mostrando esta pantalla.</p><button class="btn" data-a="tab" data-v="hoy">Volver al inicio</button></div>`}
+  app.innerHTML=h;
+}
+function go(fn){fn();render();window.scrollTo(0,0)}
+
+/* ================= recordatorios (solo app Android) ================= */
+let lastRem='';
+function syncReminders(){
+  if(!NAT||!NAT.setReminders)return;
+  const pr=S.profile,now=Date.now(),list=[],t=today();
+  const at=(d,h,m=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
+  const push=(d,h,title,text)=>{const x=at(d,h);if(x>now+60000)list.push({at:x,title,text})};
+  if(pr.remind!==false){const h=+(pr.remindH??21);
+    for(let i=0;i<14;i++){const d=add(t,i);if(i===0&&S.logs[K(t)])continue;
+      push(d,h,'Lunita 🎀',['¿Cómo te sentiste hoy? Anota tu día 💗','Tu diario te espera ✨ ¿qué tal tu día?','Un ratito para ti: registra tu ánimo 🌸'][i%3])}}
+  if(pr.alerts!==false){
+    if(pr.goal==='embarazo'){const p=preg();for(let w=p.w+1;w<=Math.min(p.w+3,42);w++){const d=add(P(pr.pregLmp),w*7);const b=BABY[Math.min(Math.max(w,4),40)];push(d,9,`¡Semana ${w}! 🧸`,`Tu bebé ya es como una ${b[1]} ${b[0]}`)}}
+    else{const E=engine();if(!E.none){
+      futureCycles(E,3).forEach((c,i)=>{
+        push(add(c.start,-2),9,'Tu regla se acerca 🌹','Llegaría en unos 2 días. Ten tus toallitas a mano 💗');
+        push(c.start,9,'Hoy podría llegar tu regla 🌹','Si te bajó, márcalo en Lunita para que aprenda de ti.');
+        const fs=add(c.ov,-5);
+        push(fs,9,'Empieza tu ventana fértil 🌷',pr.goal==='concebir'?'¡Estos son tus días con más probabilidad de embarazo!':'Recuerda: Lunita no es un método anticonceptivo.');
+        if(pr.goal==='concebir')push(c.ov,9,'Hoy es tu día estimado de ovulación 🦢','Probabilidad máxima de embarazo ✨');
+      });
+      if(E.det===null&&E.phase!=='menstrual'){const fs=add(E.ov,-5);push(fs,9,'Empieza tu ventana fértil 🌷',pr.goal==='concebir'?'¡Estos son tus días con más probabilidad de embarazo!':'Recuerda: Lunita no es un método anticonceptivo.')}
+    }}
+  }
+  list.sort((a,b)=>a.at-b.at);
+  const json=JSON.stringify(list.slice(0,40));
+  if(json===lastRem)return;lastRem=json;
+  try{NAT.setReminders(json)}catch(e){}
+}
+
+/* botón Atrás del celular */
+window.lunitaBack=function(){
+  const o=$('#ovl');
+  if(o&&o.classList.contains('on')){closeOv();return true}
+  if(!S.profile){if(OB.step>0){OB.step--;render();return true}return false}
+  if(U.pinSet){U.pinSet=false;PINB='';render();return true}
+  if(U.view){A.back();return true}
+  if(U.tab!=='hoy'){A.tab('hoy');return true}
+  return false;
+};
+
+/* ================= acciones ================= */
+const PET_MSGS=[
+  '¡Te quiero mucho! Recuerda tomar agüita 💧🎀',
+  'Estás haciendo un gran trabajo cuidándote ✨',
+  'Tu cuerpo es mágico, escúchalo con ternura 🦢',
+  '¡Qué lindo me queda este look! 🌸',
+  'Respira hondo, todo va a estar bien 💗',
+  '¿Ya anotaste cómo te sientes hoy? 💌'
+];
+function setLog(k,fnc){const L=Object.assign({},S.logs[k]||{});fnc(L);for(const f in L){const v=L[f];if(v===''||v==null||(Array.isArray(v)&&!v.length))delete L[f]}
+  if(Object.keys(L).length)S.logs[k]=L;else delete S.logs[k];persist(docOf(k))}
+const A={
+ pet:(v,el)=>{
+   const h=document.createElement('span');
+   h.className='float-heart';
+   h.textContent=['💗','🎀','✨','🌸'][Math.floor(Math.random()*4)];
+   h.style.left=(25+Math.random()*45)+'px';h.style.top='10px';
+   el.appendChild(h);setTimeout(()=>h.remove(),1100);
+   const msg=$('#chibiMsg');
+   if(msg){const m=PET_MSGS[Math.floor(Math.random()*PET_MSGS.length)];msg.innerHTML=`${m}<div class="bubble-foot"><span>✨ Tócame</span><button class="btn soft sm" style="min-height:28px;padding:0 10px;font-size:11.5px" data-a="view" data-v="armario">👗 Ropita</button></div>`;}
+ },
+ setoutfit:v=>{S.profile.outfit=v;persist('perfil');toast('Vestidito cambiado 👗✨');render()},
+ setacc:v=>{S.profile.acc=v;persist('perfil');toast('Accesorio puesto 🎀');render()},
+ sethair:v=>{S.profile.hair=v;persist('perfil');toast('Look actualizado 💇‍♀️');render()},
+ setsky:v=>{S.profile.sky=v;persist('perfil');toast('Ambiente actualizado 🌤️');render()},
+ settone:v=>{S.profile.tone=v;persist('perfil');toast('Nuevo color 🎨');render()},
+ tgset:v=>{S.profile[v]=S.profile[v]===false?true:false;persist('perfil');lastRem='';render()},
+ cyclesky:()=>{
+   const order=['auto','day','sunset','night'];
+   const cur=S.profile.sky||'auto';
+   const nxt=order[(order.indexOf(cur)+1)%order.length];
+   S.profile.sky=nxt;persist('perfil');
+   const names={auto:'Automático según la hora ✨',day:'Mañana dulce ☀️',sunset:'Atardecer 🌅',night:'Noche lunar 🌙'};
+   toast(names[nxt]);render();
+ },
+ tab:v=>go(()=>{U.tab=v;U.view=null;U.chat=null;if(v==='log')U.sel=K(today())}),
+ view:v=>go(()=>{U.view=v;if(v==='chat')U.chat=null}),
+ back:()=>go(()=>{if(U.view==='art'){U.view='lib'}else U.view=null;U.chat=null;stopBreath()}),
+ calm:v=>go(()=>{U.calM=new Date(U.calM.getFullYear(),U.calM.getMonth()+ +v,1)}),
+ editp:()=>go(()=>U.editP=!U.editP),
+ tglp:v=>{if(P(v)>today())return toast('Ese día aún no llega 🌙');setLog(v,L=>{L.flow=L.flow&&L.flow!=='manchado'?'':'medio'});render()},
+ pickday:v=>{if(P(v)>today())return toast('Ese día aún no llega 🌙');go(()=>{U.sel=v;U.tab='log';U.view=null})},
+ seld:v=>{const d=add(P(U.sel),+v);if(d>today())return;U.sel=K(d);render()},
+ tg:v=>{const[g,val,m]=v.split('|');setLog(U.sel,L=>{if(m==='1'){const a=new Set(L[g]||[]);a.has(val)?a.delete(val):a.add(val);if(g==='sex'&&val==='no')a.forEach(x=>x!=='no'&&a.delete(x));if(g==='sex'&&val!=='no')a.delete('no');L[g]=[...a]}else L[g]=L[g]===val?'':val});
+   const y=window.scrollY;render();window.scrollTo(0,y)},
+ water:v=>{setLog(U.sel,L=>L.water=Math.max(0,(L.water||0)+ +v));const y=window.scrollY;render();window.scrollTo(0,y)},
+ pstart:()=>{const t=today();setLog(K(t),L=>L.flow=L.flow&&L.flow!=='manchado'?L.flow:'medio');toast('Registrado 🌹 consiéntete mucho hoy');render()},
+ pend:()=>{S.extra.pEnd=K(today());persist('perfil');toast('Anotado 🌷 ¡que tengas días lindos!');render()},
+ pcont:()=>{setLog(K(today()),L=>L.flow=L.flow&&L.flow!=='manchado'?L.flow:'medio');toast('Registrado 🌹');render()},
+ story:v=>openStory(+v),
+ chat:v=>go(()=>{U.view='chat';U.chat={tree:v,node:TREES[v].start,hist:[],res:null};const n=TREES[v].n[U.chat.node];U.chat.hist.push({t:typeof n.q==='function'?n.q(engine()):n.q})}),
+ chatx:()=>go(()=>U.chat=null),
+ ans:v=>{const c=U.chat,tr=TREES[c.tree],n=tr.n[c.node],[l,nx]=n.o[+v];c.hist.push({t:l,me:1});
+   if(tr.n[nx]){c.node=nx;const q=tr.n[nx].q;c.hist.push({t:typeof q==='function'?q(engine()):q})}else{c.res=nx;if(tr.R[nx][0]==='urg')c.hist.push({t:'⚠️ Esto necesita atención pronto.',u:1})}
+   render();window.scrollTo(0,document.body.scrollHeight)},
+ tagf:v=>{U.tag=v;render()},
+ art:v=>go(()=>{U.art=v;U.view='art'}),
+ goal:v=>{S.profile.goal=v;if(v==='embarazo'&&!S.profile.pregLmp){const E=engine();S.profile.pregLmp=E.none?K(today()):K(E.start)}persist('perfil');toast('Modo actualizado ✨');render()},
+ pdf:v=>makePdf(v),
+ copyrep:()=>copy(reportText()),
+ copyp:()=>shareText(partnerText(engine())),
+ pcode1:()=>{S.extra.pcode=String(Math.floor(100000+Math.random()*900000));lastPartner='';persist('perfil');render()},
+ pcode0:async()=>{const c=S.extra.pcode;delete S.extra.pcode;persist('perfil');if(CLOUD&&c){try{await CLOUD.doc('pareja/'+c).delete()}catch(e){}}render()},
+ pview:async()=>{const c=($('#pc').value||'').trim(),o=$('#pout');if(!/^\d{6}$/.test(c)){o.innerHTML='<p class="sm" style="color:var(--co)">El código tiene 6 números.</p>';return}
+   if(!CLOUD){o.innerHTML='<p class="sm">Esta función requiere nube activa. Usa el botón de WhatsApp arriba 💌</p>';return}
+   o.innerHTML='<p class="sm mut">Buscando…</p>';
+   try{const s=await CLOUD.doc('pareja/'+c).get();if(!s.exists){o.innerHTML='<p class="sm">No encontré ese código.</p>';return}const b=s.data();
+     const ph=PH[b.phase]||PH.folicular;o.innerHTML=`<div class="card lvl" style="--c:${ph.c};margin-top:12px"></div>`;const box=o.firstChild;
+     const h=document.createElement('h2');h.textContent=`${b.name||'Ella'}: ${b.n||''}`;box.appendChild(h);
+     const lines=[`Energía: ${b.energy||''}`];if(b.fS)lines.push(`Días fértiles: ${fmt(P(b.fS))} – ${fmt(P(b.fE))}`,`Próxima regla: ${fmt(P(b.next))}`);(b.tips||[]).forEach(t=>lines.push('• '+t));
+     lines.forEach(t=>{const p=document.createElement('p');p.className='sm';p.style.margin='4px 0';p.textContent=t;box.appendChild(p)});
+   }catch(e){o.innerHTML='<p class="sm">No pude leer el código ahora. Intenta más tarde.</p>'}},
+ kickst:()=>{U.kick={s:Date.now(),n:0};render()},
+ kick:()=>{U.kick.n++;render();if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}},
+ kickend:()=>{const k=U.kick;if(k.n){S.extra.kicks.push({s:k.s,n:k.n,min:(Date.now()-k.s)/60000});S.extra.kicks=S.extra.kicks.slice(-60);persist('perfil')}U.kick=null;render()},
+ ctstart:()=>{U.ctr=Date.now();render();clearInterval(U.cti);U.cti=setInterval(()=>{const e=$('#ctT');if(e){const s=Math.floor((Date.now()-U.ctr)/1000);e.textContent=`${Math.floor(s/60)}:${pad(s%60)}`}},500)},
+ ctstop:()=>{clearInterval(U.cti);S.extra.contr.push({s:U.ctr,d:(Date.now()-U.ctr)/1000});S.extra.contr=S.extra.contr.slice(-40);U.ctr=null;persist('perfil');render()},
+ breath:()=>{U.br?stopBreath():startBreath();render();if(U.br)runBreath()},
+ pinon:()=>{U.pinSet=true;PINB='';render()},
+ pinoff:()=>{S.profile.pin='';persist('perfil');toast('PIN quitado');render()},
+ pincancel:()=>{U.pinSet=false;PINB='';render()},
+ pk:v=>{if(v==='⌫')PINB=PINB.slice(0,-1);else if(PINB.length<4)PINB+=v;
+   if(PINB.length===4){if(U.pinSet){S.profile.pin=PINB;persist('perfil');U.pinSet=false;toast('PIN guardado 🔒')}else if(PINB===S.profile.pin){U.locked=false;U.unlocked=true}else{toast('PIN incorrecto');}PINB=''}
+   render()},
+ bk:async()=>{
+   const data=JSON.stringify({app:'lunita',v:1,profile:S.profile,logs:S.logs,extra:S.extra},null,1);
+   const ok=await saveOut(`Lunita-respaldo-${K(today())}.json`,data,'application/json');
+   if(!ok)copy(data);
+ },
+ wipe:()=>openSheet(`<h2>¿Borrar todo?</h2><p>Se borrarán tu perfil y todos tus registros. No se puede deshacer.</p><div class="grid2"><button class="btn soft" data-a="closeov">Cancelar</button><button class="btn" style="background:var(--co)" data-a="wipeok">Borrar</button></div>`),
+ wipeok:async()=>{const ids=Object.keys(S.ts);S={profile:null,logs:{},extra:{kicks:[],contr:[],seen:{}},ts:{}};try{localStorage.removeItem(LS)}catch(e){}
+   if(CLOUD&&UID)for(const id of ids){try{await CLOUD.collection('data/users/'+UID).doc(id).delete()}catch(e){}}closeOv();OB={step:0,goal:'ciclo',name:'',last:'',pl:5,cl:28};U.view=null;U.tab='hoy';render()},
+ closeov:()=>closeOv(),
+ ob:v=>{readOb();if(+v===3&&!OB.last)return toast('Elige la fecha 📅');OB.step=+v;render()},
+ obg:v=>{OB.goal=v;render()},
+ obdone:()=>{const pl=Math.min(Math.max(+OB.pl||5,1),12);S.profile={name:OB.name.trim(),goal:OB.goal,cycleLen:Math.min(Math.max(+OB.cl||28,15),60),periodLen:pl,unit:'C',pin:'',hair:'#3A2430',outfit:'auto',acc:'auto',sky:'auto',created:K(today())};
+   if(OB.goal==='embarazo')S.profile.pregLmp=OB.last;else{const s=P(OB.last);for(let i=0;i<pl;i++){const d=add(s,i);if(d<=today())setLog(K(d),L=>L.flow=i===0||i===pl-1?'leve':'medio')}}
+   persist('perfil');U.tab='hoy';render()}
+};
+function readOb(){const n=$('#ob-n'),l=$('#ob-l'),pl=$('#ob-pl'),cl=$('#ob-cl');if(n)OB.name=n.value;if(l)OB.last=l.value;if(pl)OB.pl=pl.value;if(cl)OB.cl=cl.value}
+function copy(t){if(NAT){try{NAT.copyText(t);toast('Copiado 📋');return}catch(e){}}try{navigator.clipboard.writeText(t).then(()=>toast('Copiado 📋'),()=>showText(t))}catch(e){showText(t)}}
+function showText(t){openSheet(`<h2>Copia este texto</h2><textarea style="min-height:220px">${esc(t)}</textarea><button class="btn w" data-a="closeov">Listo</button>`)}
+function openSheet(h){const o=$('#ovl');o.innerHTML=`<div class="sheet" data-a="closeov"><div data-stop="1">${h}</div></div>`;o.classList.add('on')}
+function closeOv(){const o=$('#ovl');o.classList.remove('on');o.innerHTML='';clearTimeout(SToT)}
+/* historias */
+let SToT=null,SIdx=[0,0];
+const GR={menstrual:'#FFD1DC,#FF9AB2',folicular:'#FFE0EC,#FFB8D4',fertil:'#D4F5EE,#8FE2D0',ovulacion:'#D4F5EE,#6AD4BE',lutea:'#EBE3FF,#C7B3FF',retraso:'#FFE8D6,#FFC69C',embarazo:'#FFE8D6,#FFC499'};
+function openStory(i){SIdx=[i,0];S.extra.seen[K(today())+i]=1;showStory()}
+function showStory(){
+  const [i,j]=SIdx,s=STL[i];if(!s)return closeOv();const sl=s.sl[j];if(!sl){if(STL[i+1]){SIdx=[i+1,0];S.extra.seen[K(today())+(i+1)]=1;return showStory()}return closeOv()}
+  const E=engine();const ph=S.profile.goal==='embarazo'?'embarazo':E.none?'folicular':E.phase;
+  const o=$('#ovl');o.classList.add('on');
+  o.innerHTML=`<div class="story" style="background:linear-gradient(160deg,${GR[ph]})"><div class="pb">${s.sl.map((_,k)=>`<i><b style="width:${k<j?100:0}%"></b></i>`).join('')}</div><button class="x" data-a="closeov" aria-label="Cerrar">✕</button>
+<div class="tapl" data-a="stp" data-v="-1"></div><div class="tapr" data-a="stp" data-v="1"></div>
+<div class="body"><div style="width:150px">${chibi(PH[ph].o)}</div><div style="font-size:52px">${sl[0]}</div><h2>${sl[1]}</h2><p>${sl[2]}</p></div></div>`;
+  const bar=o.querySelectorAll('.pb b')[j];if(bar){bar.style.transition='width 6s linear';requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='100%'))}
+  clearTimeout(SToT);SToT=setTimeout(()=>A.stp(1),6000);
+}
+A.stp=v=>{clearTimeout(SToT);let[i,j]=SIdx;j+=+v;if(j<0){i=Math.max(i-1,0);j=0}SIdx=[i,j];showStory()};
+/* respiración */
+function startBreath(){U.br=true}
+function stopBreath(){U.br=false;clearTimeout(U.brt)}
+function runBreath(){const seq=[['Inhala',4000,1.35],['Sostén',4000,1.35],['Exhala',6000,0.85]];let i=0;
+  const step=()=>{const e=$('#br');if(!U.br||!e)return;const[t,ms,sc]=seq[i%3];e.textContent=t;e.style.transitionDuration=ms+'ms';e.style.transform=`scale(${sc})`;i++;U.brt=setTimeout(step,ms)};step()}
+/* PDF */
+function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
+async function loadJsPDF(){if(window.jspdf)return window.jspdf.jsPDF;
+  try{await loadScript('jspdf.umd.min.js')}catch(e){}
+  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  return window.jspdf.jsPDF}
+async function makePdf(mode){
+  toast('Preparando tu PDF…');
+  let J;try{J=await loadJsPDF()}catch(e){toast('No pude cargar el generador de PDF');return showText(reportText())}
+  const R=reportData(),E=R.E,doc=new J({unit:'mm',format:'a4'});const pk=[244,114,168],ink=[90,42,66],mut=[166,114,139];
+  doc.setFillColor(255,240,245);doc.rect(0,0,210,34,'F');doc.setTextColor(...pk);doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text('Informe de ciclo menstrual · Lunita',14,16);
+  doc.setFontSize(11);doc.setTextColor(...ink);doc.setFont('helvetica','normal');doc.text(`${S.profile.name||'Paciente'}  ·  ${fmtL(R.since)} a ${fmtL(today())}`,14,25);
+  let y=46;const box=(x,t,v)=>{doc.setFillColor(255,245,248);doc.roundedRect(x,y-8,58,22,4,4,'F');doc.setFontSize(18);doc.setTextColor(...pk);doc.setFont('helvetica','bold');doc.text(String(v),x+6,y+3);doc.setFontSize(9);doc.setTextColor(...mut);doc.setFont('helvetica','normal');doc.text(t,x+6,y+10)};
+  box(14,'Ciclo promedio (días)',E.avgC||'-');box(76,'Sangrado promedio (días)',R.ps.length?avg(R.ps.map(p=>p.len)).toFixed(1):'-');box(138,'Ciclos registrados',R.cs.length);
+  y=76;const title=t=>{doc.setFontSize(13);doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.text(t,14,y);y+=6};
+  title('Duración de los ciclos');const cs=R.cs.slice(-10);
+  if(cs.length){const mx=Math.max(...cs.map(c=>c.len))*1.15,bw=12,H=40;cs.forEach((c,i)=>{const h=c.len/mx*H,x=18+i*17;doc.setFillColor(...pk);doc.roundedRect(x,y+H-h,bw,h,3,3,'F');doc.setFontSize(9);doc.setTextColor(...ink);doc.text(String(c.len),x+bw/2,y+H-h-2,{align:'center'});doc.setTextColor(...mut);doc.setFontSize(7.5);doc.text(fmt(P(c.start)),x+bw/2,y+H+5,{align:'center'})});y+=H+14}
+  else{doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(...mut);doc.text('Sin ciclos completos en el periodo.',14,y+4);y+=12}
+  title('Temperatura basal (°C)');
+  if(R.temps.length>1){const ts=R.temps.map(t=>t.t),mn=Math.min(...ts)-.1,mx=Math.max(...ts)+.1,W=180,H=40;doc.setDrawColor(230,220,226);doc.rect(14,y,W,H);doc.setDrawColor(163,133,255);doc.setLineWidth(.8);
+    for(let i=1;i<ts.length;i++){const X=k=>14+k/(ts.length-1)*W,Y=v=>y+H-(v-mn)/(mx-mn)*H;doc.line(X(i-1),Y(ts[i-1]),X(i),Y(ts[i]))}
+    doc.setLineWidth(.2);doc.setFontSize(8);doc.setTextColor(...mut);doc.text(mx.toFixed(2),196,y+3);doc.text(mn.toFixed(2),196,y+H);y+=H+10}
+  else{doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(...mut);doc.text('Sin registros suficientes de temperatura.',14,y+4);y+=12}
+  title('Síntomas más frecuentes (días registrados)');doc.setFont('helvetica','normal');
+  if(R.syms.length){const mx=R.syms[0][1];R.syms.forEach(([l,n])=>{doc.setFontSize(10);doc.setTextColor(...ink);doc.text(l[2],14,y+4);doc.setFillColor(255,240,245);doc.roundedRect(70,y,110,5,2,2,'F');doc.setFillColor(...pk);doc.roundedRect(70,y,Math.max(110*n/mx,3),5,2,2,'F');doc.text(String(n),186,y+4);y+=8})}
+  else{doc.setFontSize(10);doc.setTextColor(...mut);doc.text('Sin síntomas registrados.',14,y+4);y+=8}
+  y+=4;if(y>250){doc.addPage();y=20}
+  title('Fechas de inicio de regla');doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...ink);
+  doc.text(doc.splitTextToSize(R.ps.map(p=>`${fmt(P(p.start))} (${p.len} d)`).join('   ·   ')||'—',182),14,y+4);
+  doc.setFontSize(8);doc.setTextColor(...mut);doc.text('Datos registrados por la usuaria en la app Lunita. Documento informativo; no constituye un diagnóstico.',14,288);
+  const filename=`Informe-Lunita-${K(today())}.pdf`,buf=doc.output('arraybuffer');
+  if(NAT&&mode==='share'){try{NAT.shareFile(filename,b64(buf),'application/pdf');return}catch(e){}}
+  const ok=await saveOut(filename,buf,'application/pdf');
+  if(!ok)showText(reportText());
+}
+
+/* ================= eventos ================= */
+document.addEventListener('click',e=>{
+  const st=e.target.closest('[data-stop]');const t=e.target.closest('[data-a]');
+  if(!t)return;
+  if(t.classList.contains('sheet')&&st)return;
+  const f=A[t.dataset.a];if(f){e.preventDefault();f(t.dataset.v,t,e)}
+});
+let nT=null;
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(f==='notes'){clearTimeout(nT);const v=e.target.value,k=U.sel;nT=setTimeout(()=>setLog(k,L=>L.notes=v),600)}});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.f&&t.dataset.f!=='notes'){let v=t.value===''?'':parseFloat(t.value);if(v!==''&&isNaN(v))v='';
+    if(t.dataset.f==='temp'&&v!==''&&S.profile.unit==='F')v=+((v-32)*5/9).toFixed(2);
+    if(t.dataset.f==='temp'&&v!==''&&(v<34||v>42)){toast('Esa temperatura parece rara 🤔');return}
+    setLog(U.sel,L=>L[t.dataset.f]=v);toast('Guardado ✓')}
+  if(t.dataset.p){let v=t.value;if(['cycleLen','periodLen'].includes(t.dataset.p))v=Math.max(+t.min,Math.min(+t.max,+v||+t.min));S.profile[t.dataset.p]=v;persist('perfil');toast('Guardado ✓');if(t.dataset.p!=='name')render()}
+  if(t.id==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='lunita'||!d.profile)throw 0;S.profile=d.profile;S.logs=d.logs||{};S.extra=Object.assign({kicks:[],contr:[],seen:{}},d.extra||{});
+      persist('perfil');Object.keys(S.logs).map(docOf).forEach(id=>persist(id));toast('Datos restaurados 💗');render()}catch(x){toast('Ese archivo no es un respaldo de Lunita')}};r.readAsText(t.files[0])}
+});
+document.addEventListener('keydown',e=>{if(!$('#ovl').classList.contains('on'))return;if(e.key==='Escape')closeOv();if(e.key==='ArrowRight'&&$('.story'))A.stp(1);if(e.key==='ArrowLeft'&&$('.story'))A.stp(-1)});
+
+render();initCloud();
+}
+</script>
+</body>
+</html>
