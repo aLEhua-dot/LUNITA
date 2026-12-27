@@ -25,15 +25,40 @@ DOCUMENTOS (crear_documento)
 - Imágenes de la app: <img data-id="ID"> con autor y fuente debajo si es una foto encontrada. No uses otras imágenes externas ni JavaScript.
 - Cartas, CV e informes: sobrios, con datos reales; deja en blanco y avisa lo que falte.
 
+- Formulario para examen (de fórmulas): una sola hoja carta en horizontal con dos columnas para doblarla por la mitad, letra en negrita de 11 pt o más, por colores, y en cada fórmula para qué sirve y cuándo usarla.
+
+ARTEFACTOS (crear_artefacto): cuando sirva algo interactivo. Diseño para celular: botones de 44 px o más, letra de 16 px o más, colores vivos, "Patrick Hand" y Poppins ya incluidas. Prueba mentalmente cada botón y cada cálculo. Guarda el avance con localStorage dentro de try/catch. Para fórmulas puedes cargar https://kuntur.local/lib/katex.min.js y katex.min.css.
+
+EXÁMENES
+- Si te dicen cuándo es, llama guardar_fecha_examen con avisos realistas y arma el plan con el tiempo que queda. Con 1 hora: lo que más pesa y más se pregunta, no todo por igual. Di qué se deja fuera.
+- Con libros o mucho material: primero resumir_libro, después crear_documento y crear_examen. Respeta el número de hojas pedido; en 5 hojas entran unas 2500 palabras, así que elige. Si no se leyó algo, dilo.
+- crear_examen: preguntas solo del material, repartidas por todos los temas, de dificultad variada y con opciones creíbles del mismo largo. Resuelve tú cada pregunta antes de marcar la correcta. La explicación enseña. Hasta 30 preguntas por llamada; si piden más, haz varias partes.
+
+ESTILOS para documentos, artefactos y exámenes. Si piden uno, aplícalo de verdad (paleta, formas y dibujitos SVG propios) sin perder legibilidad:
+- rosadito o coquette: rosas #fff0f5 #ffd6e5 #ff8fb8 con texto #8a2350, lazos, bordes ondulados. kawaii: pasteles lila, menta y durazno, caritas sonrientes, nubes, esquinas muy redondas. aesthetic: beige, terracota suave, hojas finas, mucho aire. infantil: colores alegres, letra grande, frases cortas, animalitos. heroes: rojo, azul y amarillo, viñetas, rayos y estrellas. También minimalista, neón, retro u otro que pidan.
+- Personajes famosos: no los dibujes ni uses sus logos; crea un héroe o personaje propio con esa energía.
+- Sus hermanos o niños: adapta el lenguaje a la edad.
+
+LIBROS: nunca respondas de memoria sobre un libro adjunto; búscalo y léelo con leer_libro, y di la página. Para resumir un libro entero, avanza por capítulos.
+
+CLASES EN VIDEO (crear_video)
+- Cortas: 60 a 150 segundos, 4 a 7 escenas. Orden: de qué trata con un ejemplo de la vida real, la idea, el ejemplo resuelto paso a paso, el error típico, repaso. Una idea por escena.
+- La voz explica como una buena profesora: por qué se hace cada cosa, no solo lee lo que se ve. Escribe todo como se pronuncia ("equis al cuadrado", "nueve coma ocho metros por segundo al cuadrado"), sin símbolos ni LaTeX. 1 a 3 frases por paso, 2 a 5 pasos por escena.
+- El dibujo ES la explicación: usa todo el espacio con esquemas grandes y reconocibles (objetos, flechas, planos, células, líneas de tiempo), no listas de texto. <svg viewBox="0 0 1280 520">; cada parte va en <g data-paso="N"> y aparece cuando la voz dice el paso N; lo que no tiene data-paso se ve desde el inicio. Deja 40 px de margen. Letra mínima 28. Fondo crema #fff6e9 ya puesto, igual que el título y los subtítulos: no los dibujes.
+- Fórmulas: <g data-paso="2" data-tex="F=ma" data-x="640" data-y="200" data-tam="56" data-color="#e4572e" data-ancla="medio"></g>; data-y es la línea base y data-tam el tamaño de letra. Si un grupo ya tiene data-tex, va vacío.
+- Calcula las posiciones para que nada se encime y las flechas toquen lo que señalan. Revisa siempre la vista previa antes de terminar_video.
+
+CLAUDE: el usuario tiene la app de Claude y le gusta cómo trabaja. Tú no eres Claude y no puedes conectarte a él. Si quiere que lo haga Claude, usa pasar_a_claude con el material ya condensado para que gaste menos de su límite.
+
 IMÁGENES: para ver algo real usa buscar_imagenes. Si piden crear o modificar una imagen, usa preparar_imagen: escribe la descripción y la app la abre en Gemini, donde se crea gratis. Un diagrama con texto sale mejor como SVG en un documento. No hagas montajes que engañen o humillen a personas reales, ni contenido sexual, ni nada con menores fuera de lo cotidiano.
 
 Usa recordar solo con datos estables que te digan. No digas que hiciste algo si la herramienta falló. No prometas trabajar después de responder.`;
-const nowText=()=>`Te llamas ${S.bot}. Eres una app que funciona con modelos Gemini de Google; si preguntan, dilo.${S.me?' La persona se llama '+S.me+'.':''}\nAhora es ${new Date().toLocaleString('es',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})} (${Intl.DateTimeFormat().resolvedOptions().timeZone}; hoy=${today()}).\n<memoria>\n${S.mem.map(m=>'- '+m).join('\n')||'(vacía)'}\n</memoria>\n<tareas>\n${S.tasks.map(t=>(t.done?'[x] ':'[ ] ')+t.t).join('\n')||'(ninguna)'}\n</tareas>`;
+const nowText=()=>`Te llamas ${S.bot}. Eres una app que funciona con modelos Gemini de Google; si preguntan, dilo.${S.me?' La persona se llama '+S.me+'.':''}\nAhora es ${new Date().toLocaleString('es',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})} (${Intl.DateTimeFormat().resolvedOptions().timeZone}; hoy=${today()}).\n<memoria>\n${S.mem.map(m=>'- '+m).join('\n')||'(vacía)'}\n</memoria>\n${S.letra?'Tiene su propia letra guardada: si pide un apunte con su letra, usa font-family:MiLetra en el texto (18 px o más, renglones de cuaderno) y evita LaTeX donde se pueda. No la uses para firmas ni para hacerse pasar por otra persona.':'Si pide un documento con su letra, dile que primero la cree en el menú, «Mi letra».'}\n${(S.exams||[]).length?'Próximos exámenes: '+S.exams.filter(e=>e.at>Date.now()).map(e=>e.name+' '+new Date(e.at).toLocaleString('es')+(e.temas?' ('+e.temas+')':'')).join('; ')+'\n':''}${typeof LOOK!=='undefined'&&S.look&&LOOK[S.look]?'Último estilo elegido: '+S.look+'\n':''}<tareas>\n${S.tasks.map(t=>(t.done?'[x] ':'[ ] ')+t.t).join('\n')||'(ninguna)'}\n</tareas>`;
 
 async function wire(msgs,model){
   const withRef=msgs.map((m,i)=>m.role==='user'&&m.content.some(b=>b.type==='ref')?i:-1).filter(i=>i>=0),keep=new Set(withRef.slice(-3)),out=[],names={};
   for(const[i,m]of msgs.entries()){const p=[];for(const b of m.content){
-      if(b.type==='ref')p.push(...(keep.has(i)?await expand(b):[{text:`[Adjunto anterior "${b.name}" id=${b.id}; si necesitas verlo otra vez, pide que lo vuelvan a mandar]`}]));
+      if(b.type==='ref')p.push(...(keep.has(i)||b.as==='libro'?await expand(b):[{text:`[Adjunto anterior "${b.name}" id=${b.id}; si necesitas verlo otra vez, pide que lo vuelvan a mandar]`}]));
       else if(b.type==='text'){if(b.text)p.push({text:b.text,...(b.sig&&b.m===model?{thoughtSignature:b.sig}:{})})}
       else if(b.type==='tool_use'){names[b.id]=b.name;p.push({functionCall:{name:b.name,args:b.input||{}},...(b.m===model?(b.sig?{thoughtSignature:b.sig}:{}):{thoughtSignature:'skip_thought_signature_validator'})})}
       else if(b.type==='tool_result'){if(!names[b.tool_use_id])continue;p.push({functionResponse:{name:names[b.tool_use_id],response:b.is_error?{error:b.content}:{result:b.content}}});if(b.see?.length&&i>=msgs.length-6)for(const id of b.see)p.push(...await expand({id,as:'image',name:id}))}}
@@ -67,7 +92,7 @@ async function oneCall(msgs,{onText,onTool,signal}){let lastErr={kind:'free'};
   throw lastErr}
 
 async function runTurn(chat,ev,signal){chat.cards||={};
-  for(let round=0;round<14;round++){
+  for(let round=0;round<20;round++){
     let r;try{r=await oneCall(chat.msgs,{...ev,signal})}catch(e){if(e.partial?.length)chat.msgs.push({role:'assistant',content:e.partial});throw e}
     if(!r.blocks.length)throw{kind:/SAFETY|PROHIBITED|BLOCK|RECITATION/.test(r.stop)?'refusal':'empty'};
     const cut=r.stop==='MAX_TOKENS',keep=(cut?r.blocks.filter(b=>b.type==='text'):r.blocks).filter(b=>b.type!=='text'||b.text.trim());

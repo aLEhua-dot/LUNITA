@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src https://kuntur.local 'self' 'unsafe-inline';font-src https://kuntur.local 'self' data:;img-src 'self' blob: data:;media-src blob: data:;connect-src 'self' blob: data:;frame-src 'self' about: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://kuntur.local 'wasm-unsafe-eval';worker-src 'self' blob:;style-src https://kuntur.local 'self' 'unsafe-inline';font-src https://kuntur.local 'self' data:;img-src 'self' blob: data:;media-src blob: data:;connect-src 'self' blob: data:;frame-src 'self' about: blob: data:">
 <title>Kuntur</title>
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="lib/katex.min.css"><link rel="stylesheet" href="app.css">
 </head><body>
@@ -10,7 +10,7 @@
 <footer><div id="chips"></div>
 <div id="bar"><button id="plus" aria-label="Adjuntar"></button><textarea id="txt" rows="1" placeholder="Pídeme lo que quieras…"></textarea><button id="mic" aria-label="Hablar"></button><button id="send" aria-label="Enviar"></button></div></footer>
 <div id="shade"></div><nav id="side"></nav><section id="page"></section><div id="modal"></div><div id="toast" role="status"></div>
-<input type="file" id="fimg" accept="image/*" multiple hidden><input type="file" id="flive" accept="image/*" hidden><input type="file" id="fany" multiple hidden>
+<input type="file" id="fimg" accept="image/*" multiple hidden><input type="file" id="fhand" accept="image/*" hidden><input type="file" id="flive" accept="image/*" hidden><input type="file" id="fany" multiple hidden>
 <script src="lib/marked.min.js"></script><script src="lib/purify.min.js"></script><script src="lib/katex.min.js"></script><script src="lib/auto-render.min.js"></script><script src="lib/jszip.min.js"></script>
-<script src="store.js"></script><script src="files.js"></script><script src="tools.js"></script><script src="brain.js"></script><script src="live.js"></script><script src="ui.js"></script>
+<script src="store.js"></script><script src="files.js"></script><script src="tools.js"></script><script src="lib/opentype.min.js"></script><script src="lib/mp4-muxer.min.js"></script><script src="books.js"></script><script src="brain.js"></script><script src="live.js"></script><script src="hand.js"></script><script src="video.js"></script><script src="exam.js"></script><script src="ui.js"></script>
 </body></html>

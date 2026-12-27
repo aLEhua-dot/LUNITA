@@ -24,8 +24,9 @@ async function addMedia(blob,name,kind){const m={id:uid(),blob,name,kind,t:Date.
 // Devuelve una referencia ligera; el contenido se arma recién al enviarlo.
 async function intake(f){const n=f.name||'archivo';
   if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i.test(n)){const m=await addMedia(await shrink(f,reading>12?1200:1568),n,'image');return{type:'ref',id:m.id,as:'image',name:n}}
-  if(f.size>(f.type.startsWith('video/')?60:14)*1048576)throw Error('pesa demasiado (máximo 14 MB, o 60 MB si es video)');
-  if(f.type==='application/pdf'||/\.pdf$/i.test(n)){const m=await addMedia(new Blob([f],{type:'application/pdf'}),n,'pdf');return{type:'ref',id:m.id,as:'pdf',name:n,size:f.size}}
+  const pdf=f.type==='application/pdf'||/\.pdf$/i.test(n),ep=/\.epub$/i.test(n);if(f.size>(pdf||ep?250:f.type.startsWith('video/')?60:30)*1048576)throw Error('pesa demasiado (máximo 250 MB si es libro, 60 si es video, 30 lo demás)');
+  if(pdf||ep){const b=new Blob([f],{type:pdf?'application/pdf':'application/epub+zip'}),id=uid();let pages=[],toc=[];try{if(pdf){const r=await pdfPages(id,b,(i,t)=>toast(`Leyendo ${n}: página ${i} de ${t}`));pages=r.out;toc=r.toc}else pages=await epub(b)}catch(e){throw Error(/password/i.test(e.name||'')?'tiene contraseña':'no pude abrir ese libro')}
+    if(!pages.length)throw Error('no encontré páginas');const scan=pages.filter(t=>t.length>40).length<pages.length*.25,big=ep||pages.length>30||f.size>8e6;await DB.put('media',{id,blob:b,name:n,kind:big?'libro':'pdf',pages,toc,scan,t:Date.now()});return{type:'ref',id,as:big?'libro':'pdf',name:n,size:big?0:f.size,n:pages.length}}
   if(f.type.startsWith('video/')){const fr=await frames(f),m=await addMedia(f,n,'video'),ids=[];for(const b of fr.out)ids.push((await addMedia(b,'cuadro','frame')).id);return{type:'ref',id:m.id,as:'video',name:n,frames:ids,dur:Math.round(fr.dur*10)/10}}
   let t;if(/\.(docx|xlsx|pptx)$/i.test(n))t=await office(f,n);else if(f.type.startsWith('text/')||TXT.test(n))t=await f.text();else throw Error('todavía no sé leer ese tipo de archivo');
   if(!t.trim())throw Error('no encontré texto adentro');
@@ -34,6 +35,7 @@ async function intake(f){const n=f.name||'archivo';
 async function expand(r){const m=await DB.get('media',r.id);if(!m)return[{text:`[El archivo ${r.name} ya no está guardado]`}];
   const bin=async(b,t)=>({inlineData:{mimeType:t||b.type||'image/jpeg',data:await b64(b)}});
   if(r.as==='image')return[{text:`[Imagen id=${r.id} nombre="${r.name}"]`},await bin(m.blob)];
+  if(r.as==='libro'){const i=m.toc?.length?'ÍNDICE:\n'+m.toc.join('\n'):m.scan?'':'PRIMERAS PÁGINAS:\n'+m.pages.slice(0,8).join('\n').slice(0,6000);return[{text:`[Libro "${r.name}" id=${r.id}, ${m.pages.length} páginas${m.scan?', escaneado (míralo como imagen con leer_libro)':''}. No lo tienes completo: usa leer_libro para buscar temas y leer las páginas antes de responder, y cita la página.]\n${i}`}]}
   if(r.as==='pdf')return[{text:`[PDF "${r.name}"]`},await bin(m.blob,'application/pdf')];
   if(r.as==='text')return[{text:`[Archivo "${r.name}"${r.cut?', recortado porque es muy largo':''}]\n<archivo>\n${await m.blob.text()}\n</archivo>`}];
   if(m.blob.size<9e6)return[{text:`[Video "${r.name}", ${r.dur} s]`},await bin(m.blob)];

@@ -31,6 +31,7 @@ final class Live {
     private final MainActivity act;
     private final String system;
     private final boolean half;
+    private final String tools;
     private final OkHttpClient http = new OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.SECONDS).build();
     private final LinkedBlockingQueue<byte[]> voice = new LinkedBlockingQueue<>();
@@ -45,10 +46,11 @@ final class Live {
     private int attempt;
     private int retries;
 
-    Live(MainActivity act, String system, boolean half) {
+    Live(MainActivity act, String system, boolean half, String tools) {
         this.act = act;
         this.system = system;
         this.half = half;
+        this.tools = tools;
     }
 
     void start() {
@@ -75,6 +77,13 @@ final class Live {
 
     void image(String b64) {
         send(obj("realtimeInput", obj("video", put(obj("data", b64), "mimeType", "image/jpeg"))));
+    }
+
+    void tool(String id, String name, String result) {
+        JSONObject f = obj("name", name);
+        put(f, "id", id);
+        put(f, "response", obj("result", result));
+        send(obj("toolResponse", obj("functionResponses", new JSONArray().put(f))));
     }
 
     private static JSONObject put(JSONObject o, String k, Object v) {
@@ -109,7 +118,11 @@ final class Live {
                 if (mine % 2 == 0) put(s, "responseModalities", audio);
                 else put(s, "generationConfig", obj("responseModalities", audio));
                 put(s, "systemInstruction", obj("parts", new JSONArray().put(obj("text", system))));
-                put(s, "tools", new JSONArray().put(obj("googleSearch", new JSONObject())));
+                Object t = obj("googleSearch", new JSONObject());
+                if (!tools.isEmpty()) try {
+                    t = obj("functionDeclarations", new JSONArray(tools));
+                } catch (Exception ignored) { }
+                put(s, "tools", new JSONArray().put(t));
                 put(s, "inputAudioTranscription", new JSONObject());
                 put(s, "outputAudioTranscription", new JSONObject());
                 put(s, "contextWindowCompression", obj("slidingWindow", new JSONObject()));
@@ -208,6 +221,8 @@ final class Live {
                 }
                 if (c.optBoolean("turnComplete")) act.live("turn", "");
             }
+            JSONObject tc = m.optJSONObject("toolCall");
+            if (tc != null) act.live("tool", tc.toString());
             if (m.has("goAway") && !handle.isEmpty()) {
                 WebSocket old = ws;
                 connect();

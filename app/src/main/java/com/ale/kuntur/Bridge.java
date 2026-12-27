@@ -17,6 +17,7 @@ import android.webkit.JavascriptInterface;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 
 /** Lo que la página puede pedirle al celular: guardar, compartir, copiar, colores y avisos. */
 public class Bridge {
@@ -107,8 +108,8 @@ public class Bridge {
     }
 
     @JavascriptInterface
-    public void liveStart(String system, boolean half) {
-        act.startLive(system, half);
+    public void liveStart(String system, boolean half, String tools) {
+        act.startLive(system, half, tools);
     }
 
     @JavascriptInterface
@@ -132,6 +133,68 @@ public class Bridge {
     public void liveImage(String b64) {
         Live l = act.live;
         if (l != null) l.image(b64);
+    }
+
+    @JavascriptInterface
+    public void liveTool(String id, String name, String result) {
+        Live l = act.live;
+        if (l != null) l.tool(id, name, result);
+    }
+
+    @JavascriptInterface
+    public void ttsFile(String id, String text) {
+        if (id.matches("[a-z0-9]+")) act.ttsFile(id, text);
+    }
+
+    @JavascriptInterface
+    public String takeShared() {
+        String s = act.shared;
+        act.shared = "";
+        return s;
+    }
+
+    @JavascriptInterface
+    public void openArtifact(String id, String html) {
+        ArtifactActivity.html = html;
+        ArtifactActivity.id = id.replaceAll("[^a-z0-9]", "");
+        act.runOnUiThread(() -> act.startActivity(new Intent(act, ArtifactActivity.class)));
+    }
+
+    /** Manda un texto con archivos [{name, mime, data}] a otra app, por ejemplo Claude. */
+    @JavascriptInterface
+    public void sendFiles(String pkg, String text, String json) {
+        try {
+            final ArrayList<Uri> uris = new ArrayList<>();
+            org.json.JSONArray a = new org.json.JSONArray(json);
+            for (int i = 0; i < a.length(); i++) {
+                org.json.JSONObject o = a.getJSONObject(i);
+                Uri u = write(o.getString("name"), Base64.decode(o.getString("data"), Base64.DEFAULT), o.getString("mime"));
+                if (u != null) uris.add(u);
+            }
+            if (uris.isEmpty()) {
+                sendTo(pkg, text);
+                return;
+            }
+            copyText(text);
+            final Intent send = new Intent(uris.size() > 1 ? Intent.ACTION_SEND_MULTIPLE : Intent.ACTION_SEND);
+            send.setType(uris.size() > 1 ? "*/*" : a.getJSONObject(0).getString("mime"));
+            if (uris.size() > 1) send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+            else send.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+            send.putExtra(Intent.EXTRA_TEXT, text);
+            ClipData clip = ClipData.newRawUri("", uris.get(0));
+            for (int i = 1; i < uris.size(); i++) clip.addItem(new ClipData.Item(uris.get(i)));
+            send.setClipData(clip);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            act.runOnUiThread(() -> {
+                try {
+                    act.startActivity(new Intent(send).setPackage(pkg));
+                } catch (Exception e) {
+                    act.startActivity(Intent.createChooser(send, "Enviar a…"));
+                }
+            });
+        } catch (Exception e) {
+            sendTo(pkg, text);
+        }
     }
 
     /** Pasa un texto a otra app instalada (Claude, Gemini). Si no está, ofrece elegir. */

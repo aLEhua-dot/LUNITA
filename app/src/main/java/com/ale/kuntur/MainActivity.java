@@ -3,16 +3,20 @@ package com.ale.kuntur;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.provider.OpenableColumns;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -24,11 +28,13 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,8 +56,10 @@ public class MainActivity extends Activity {
     private String pendingSpeech = "";
     Net net;
     volatile Live live;
+    volatile String shared = "";
     private String liveSystem;
     private boolean liveHalf;
+    private String liveTools = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -109,6 +117,7 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Bridge(this), "KunturApp");
         web.loadUrl("https://" + HOST + "/index.html");
+        receive(getIntent());
 
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -123,28 +132,119 @@ public class MainActivity extends Activity {
             Uri u = r.getUrl();
             if (!HOST.equals(u.getHost())) return null;
             String p = String.valueOf(u.getPath());
-            Map<String, String> h = new HashMap<>();
-            h.put("Access-Control-Allow-Origin", "*");
-            h.put("Cache-Control", "no-store");
-            try {
-                InputStream in;
-                if (p.matches("/r/[a-z0-9]+")) {
-                    in = new FileInputStream(new File(getCacheDir(), "r-" + p.substring(3)));
-                } else {
-                    if (p.contains("..")) throw new Exception();
-                    in = getAssets().open("www" + p);
-                }
-                return new WebResourceResponse(mime(p), "UTF-8", 200, "OK", h, in);
-            } catch (Exception e) {
-                return new WebResourceResponse("text/plain", "UTF-8", 404, "Not found", h,
-                        new ByteArrayInputStream(new byte[0]));
-            }
+            return asset(MainActivity.this, p);
         }
+    }
+
+    static WebResourceResponse asset(Context c, String p) {
+        Map<String, String> h = new HashMap<>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Cache-Control", "no-store");
+        try {
+            InputStream in;
+            if (p.matches("/r/[a-z0-9]+")) {
+                in = new FileInputStream(new File(c.getCacheDir(), "r-" + p.substring(3)));
+            } else {
+                if (p.contains("..")) throw new Exception();
+                in = c.getAssets().open("www" + p);
+            }
+            return new WebResourceResponse(mime(p), "UTF-8", 200, "OK", h, in);
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "UTF-8", 404, "Not found", h,
+                    new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    /** Recibe lo que otra app (por ejemplo Claude) comparte con Kuntur. */
+    private void receive(Intent it) {
+        if (it == null) return;
+        String a = String.valueOf(it.getAction());
+        if (!a.equals(Intent.ACTION_SEND) && !a.equals(Intent.ACTION_SEND_MULTIPLE)) return;
+        final String text = it.getStringExtra(Intent.EXTRA_TEXT);
+        final ArrayList<Uri> uris = new ArrayList<>();
+        try {
+            if (a.equals(Intent.ACTION_SEND)) {
+                Uri u = it.getParcelableExtra(Intent.EXTRA_STREAM);
+                if (u != null) uris.add(u);
+            } else {
+                ArrayList<Uri> l = it.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                if (l != null) uris.addAll(l);
+            }
+        } catch (Exception ignored) { }
+        setIntent(new Intent());
+        new Thread(() -> {
+            JSONArray files = new JSONArray();
+            for (int i = 0; i < uris.size() && i < 40; i++) {
+                Uri u = uris.get(i);
+                if (!"content".equals(u.getScheme())) continue;
+                String name = "archivo";
+                try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                    if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
+                } catch (Exception ignored) { }
+                String id = "s" + Long.toString(System.nanoTime(), 36) + i;
+                try (InputStream in = getContentResolver().openInputStream(u);
+                     FileOutputStream o = new FileOutputStream(new File(getCacheDir(), "r-" + id))) {
+                    byte[] b = new byte[65536];
+                    int n;
+                    while (in != null && (n = in.read(b)) > 0) o.write(b, 0, n);
+                    files.put(new JSONObject().put("id", id).put("name", name)
+                            .put("type", String.valueOf(getContentResolver().getType(u))));
+                } catch (Exception ignored) { }
+            }
+            try {
+                shared = new JSONObject().put("text", text == null ? "" : text).put("files", files).toString();
+            } catch (Exception ignored) { }
+            js("window.__shared&&__shared()");
+        }).start();
+    }
+
+    @Override
+    protected void onNewIntent(Intent it) {
+        super.onNewIntent(it);
+        receive(it);
+    }
+
+    /** Graba una frase con la voz del celular en un archivo de audio. */
+    void ttsFile(final String id, final String text) {
+        runOnUiThread(() -> {
+            Runnable go = () -> {
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override
+                    public void onStart(String u) { }
+
+                    @Override
+                    public void onDone(String u) {
+                        if (u.startsWith("f")) net(u.substring(1), "done", "200");
+                    }
+
+                    @Override
+                    public void onError(String u) {
+                        if (u.startsWith("f")) net(u.substring(1), "error", "voz");
+                    }
+                });
+                if (tts.synthesizeToFile(text, new Bundle(), new File(getCacheDir(), "r-" + id), "f" + id)
+                        != TextToSpeech.SUCCESS) net(id, "error", "voz");
+            };
+            if (tts != null && ttsReady) go.run();
+            else {
+                if (tts != null) tts.shutdown();
+                tts = new TextToSpeech(this, st -> {
+                    ttsReady = st == TextToSpeech.SUCCESS;
+                    if (!ttsReady) {
+                        net(id, "error", "voz");
+                        return;
+                    }
+                    Locale l = Locale.getDefault();
+                    tts.setLanguage("es".equals(l.getLanguage()) ? l : new Locale("es"));
+                    go.run();
+                });
+            }
+        });
     }
 
     private static String mime(String p) {
         if (p.endsWith(".html")) return "text/html";
-        if (p.endsWith(".js")) return "text/javascript";
+        if (p.endsWith(".js") || p.endsWith(".mjs")) return "text/javascript";
         if (p.endsWith(".css")) return "text/css";
         if (p.endsWith(".woff2")) return "font/woff2";
         if (p.endsWith(".svg")) return "image/svg+xml";
@@ -165,17 +265,18 @@ public class MainActivity extends Activity {
         js("window.__live&&__live('" + type + "'," + JSONObject.quote(data) + ")");
     }
 
-    void startLive(String system, boolean half) {
+    void startLive(String system, boolean half, String tools) {
         runOnUiThread(() -> {
             liveSystem = system;
             liveHalf = half;
+            liveTools = tools;
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8);
                 return;
             }
             stopLive();
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            live = new Live(this, system, half);
+            live = new Live(this, system, half, tools);
             live.start();
         });
     }
@@ -193,7 +294,7 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] names, int[] res) {
         super.onRequestPermissionsResult(code, names, res);
         if (code != 8 || liveSystem == null) return;
-        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startLive(liveSystem, liveHalf);
+        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startLive(liveSystem, liveHalf, liveTools);
         else live("error", "mic");
     }
 

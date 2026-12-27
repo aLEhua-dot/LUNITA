@@ -6,7 +6,7 @@ const App=window.KunturApp;
 const opened=new Promise((ok,no)=>{const r=indexedDB.open('kuntur',1);r.onupgradeneeded=()=>{for(const s of['chats','media','docs','kv'])r.result.createObjectStore(s,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function tx(s,mode,f){const d=await opened;return new Promise((ok,no)=>{const t=d.transaction(s,mode),q=f(t.objectStore(s));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
 const DB={get:(s,id)=>tx(s,'readonly',o=>o.get(id)),all:s=>tx(s,'readonly',o=>o.getAll()),put:(s,v)=>tx(s,'readwrite',o=>o.put(v)),del:(s,id)=>tx(s,'readwrite',o=>o.delete(id))};
-const S={me:'',bot:'Kuntur',mode:'max',half:false,aloud:false,mem:[],tasks:[],rem:[],use:{}};
+const S={me:'',bot:'Kuntur',mode:'max',half:false,letra:false,aloud:false,mem:[],tasks:[],rem:[],use:{}};
 const loadS=async()=>Object.assign(S,(await DB.get('kv','s'))?.v||{}), saveS=()=>DB.put('kv',{id:'s',v:JSON.parse(JSON.stringify(S))});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const used=()=>{if(S.use.day!==today())S.use={day:today(),n:0};return S.use};
