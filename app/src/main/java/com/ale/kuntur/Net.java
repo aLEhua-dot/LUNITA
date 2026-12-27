@@ -89,10 +89,7 @@ final class Net {
                 throw new Exception("Dirección no permitida");
             c = (HttpURLConnection) u.openConnection();
             live.put(id, c);
-            if (method.equals("PATCH")) { // Android no siempre deja usar PATCH directo
-                c.setRequestMethod("POST");
-                c.setRequestProperty("X-HTTP-Method-Override", "PATCH");
-            } else c.setRequestMethod(method);
+            c.setRequestMethod(method);
             c.setConnectTimeout(30000);
             c.setReadTimeout(600000);
             c.setRequestProperty("Content-Type", type);
