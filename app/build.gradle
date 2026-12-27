@@ -1,0 +1,10 @@
+plugins{id 'com.android.application'}
+def n=(System.getenv('GITHUB_RUN_NUMBER')?:'1').toInteger()
+android{
+ namespace 'com.kuntur.appquizapp'
+ compileSdk 34
+ defaultConfig{applicationId 'com.kuntur.appquizapp';minSdk 24;targetSdk 34;versionCode n;versionName "1.$n"}
+ signingConfigs{r{storeFile file('key.jks');storePassword 'android';keyAlias 'app';keyPassword 'android'}}
+ buildTypes{release{minifyEnabled false;signingConfig signingConfigs.r}}
+ compileOptions{sourceCompatibility 17;targetCompatibility 17}
+}
