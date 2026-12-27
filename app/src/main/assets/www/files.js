@@ -23,17 +23,18 @@ async function office(blob,name){const z=await JSZip.loadAsync(blob),rd=p=>z.fil
 async function addMedia(blob,name,kind){const m={id:uid(),blob,name,kind,t:Date.now()};await DB.put('media',m);return m}
 // Devuelve una referencia ligera; el contenido se arma recién al enviarlo.
 async function intake(f){const n=f.name||'archivo';
-  if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i.test(n)){const m=await addMedia(await shrink(f),n,'image');return{type:'ref',id:m.id,as:'image',name:n}}
-  if(f.size>30*1048576)throw Error('pesa más de 30 MB');
+  if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i.test(n)){const m=await addMedia(await shrink(f,reading>12?1200:1568),n,'image');return{type:'ref',id:m.id,as:'image',name:n}}
+  if(f.size>(f.type.startsWith('video/')?60:14)*1048576)throw Error('pesa demasiado (máximo 14 MB, o 60 MB si es video)');
   if(f.type==='application/pdf'||/\.pdf$/i.test(n)){const m=await addMedia(new Blob([f],{type:'application/pdf'}),n,'pdf');return{type:'ref',id:m.id,as:'pdf',name:n,size:f.size}}
   if(f.type.startsWith('video/')){const fr=await frames(f),m=await addMedia(f,n,'video'),ids=[];for(const b of fr.out)ids.push((await addMedia(b,'cuadro','frame')).id);return{type:'ref',id:m.id,as:'video',name:n,frames:ids,dur:Math.round(fr.dur*10)/10}}
   let t;if(/\.(docx|xlsx|pptx)$/i.test(n))t=await office(f,n);else if(f.type.startsWith('text/')||TXT.test(n))t=await f.text();else throw Error('todavía no sé leer ese tipo de archivo');
   if(!t.trim())throw Error('no encontré texto adentro');
   const cut=t.length>MAXTEXT;const m=await addMedia(new Blob([t.slice(0,MAXTEXT)],{type:'text/plain'}),n,'text');return{type:'ref',id:m.id,as:'text',name:n,cut}}
-// Convierte una referencia en lo que entiende Claude
-async function expand(r){const m=await DB.get('media',r.id),lab=x=>({type:'text',text:x});if(!m)return[lab(`[El archivo ${r.name} ya no está guardado]`)];
-  const img=async b=>({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}});
-  if(r.as==='image')return[lab(`[Imagen id=${r.id} nombre="${r.name}"]`),await img(m.blob)];
-  if(r.as==='pdf')return[lab(`[PDF "${r.name}"]`),{type:'document',source:{type:'base64',media_type:'application/pdf',data:await b64(m.blob)}}];
-  if(r.as==='text')return[lab(`[Archivo "${r.name}"${r.cut?', recortado porque es muy largo':''}]\n<archivo>\n${await m.blob.text()}\n</archivo>`)];
-  const o=[lab(`[Video id=${r.id} nombre="${r.name}" dura ${r.dur} s. Solo ves ${r.frames.length} cuadros en orden, no el audio]`)];for(const i of r.frames){const f=await DB.get('media',i);if(f)o.push(await img(f.blob))}return o}
+// Convierte una referencia en lo que entiende el modelo
+async function expand(r){const m=await DB.get('media',r.id);if(!m)return[{text:`[El archivo ${r.name} ya no está guardado]`}];
+  const bin=async(b,t)=>({inlineData:{mimeType:t||b.type||'image/jpeg',data:await b64(b)}});
+  if(r.as==='image')return[{text:`[Imagen id=${r.id} nombre="${r.name}"]`},await bin(m.blob)];
+  if(r.as==='pdf')return[{text:`[PDF "${r.name}"]`},await bin(m.blob,'application/pdf')];
+  if(r.as==='text')return[{text:`[Archivo "${r.name}"${r.cut?', recortado porque es muy largo':''}]\n<archivo>\n${await m.blob.text()}\n</archivo>`}];
+  if(m.blob.size<9e6)return[{text:`[Video "${r.name}", ${r.dur} s]`},await bin(m.blob)];
+  const o=[{text:`[Video "${r.name}" dura ${r.dur} s. Solo ves ${r.frames.length} cuadros en orden, no el audio]`}];for(const i of r.frames){const f=await DB.get('media',i);if(f)o.push(await bin(f.blob))}return o}

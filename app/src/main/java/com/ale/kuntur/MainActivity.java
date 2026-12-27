@@ -15,6 +15,7 @@ import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -48,11 +49,15 @@ public class MainActivity extends Activity {
     private boolean ttsReady;
     private String pendingSpeech = "";
     Net net;
+    volatile Live live;
+    private String liveSystem;
+    private boolean liveHalf;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         net = new Net(this);
+        Keys.set(this, "claude", ""); // la versión anterior la pedía; ya no se usa
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#FFF6E9"));
         setContentView(web);
@@ -154,6 +159,42 @@ public class MainActivity extends Activity {
 
     void net(String id, String type, String data) {
         js("window.__net&&__net(" + JSONObject.quote(id) + ",'" + type + "'," + JSONObject.quote(data) + ")");
+    }
+
+    void live(String type, String data) {
+        js("window.__live&&__live('" + type + "'," + JSONObject.quote(data) + ")");
+    }
+
+    void startLive(String system, boolean half) {
+        runOnUiThread(() -> {
+            liveSystem = system;
+            liveHalf = half;
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8);
+                return;
+            }
+            stopLive();
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            live = new Live(this, system, half);
+            live.start();
+        });
+    }
+
+    void stopLive() {
+        Live l = live;
+        live = null;
+        if (l != null) l.stop();
+        runOnUiThread(() -> {
+            if (live == null) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] names, int[] res) {
+        super.onRequestPermissionsResult(code, names, res);
+        if (code != 8 || liveSystem == null) return;
+        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startLive(liveSystem, liveHalf);
+        else live("error", "mic");
     }
 
     void listen() {
@@ -262,6 +303,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stopLive();
         if (tts != null) tts.shutdown();
         super.onDestroy();
     }

@@ -1,6 +1,6 @@
 # Kuntur
-Asistente personal para Android. Usa la API de Claude (Opus 5.6, Fable 5.2, Sonnet 5.6) y la de Gemini (imágenes y videos).
+Asistente personal gratuito para Android. Usa el nivel gratis de la API de Gemini, sin tarjeta.
 
-- Las llaves se escriben dentro de la app, en Ajustes. **Nunca las subas a este repositorio.**
+- La llave se escribe dentro de la app, en Ajustes. **Nunca la subas a este repositorio.**
 - Cada cambio en la rama `kuntur` construye un APK nuevo en Releases. Se instala encima del anterior y conserva los datos.
 - No cambies `app/kuntur.jks`: es la firma de la app.

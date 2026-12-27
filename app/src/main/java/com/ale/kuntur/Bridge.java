@@ -107,6 +107,50 @@ public class Bridge {
     }
 
     @JavascriptInterface
+    public void liveStart(String system, boolean half) {
+        act.startLive(system, half);
+    }
+
+    @JavascriptInterface
+    public void liveStop() {
+        act.stopLive();
+    }
+
+    @JavascriptInterface
+    public void liveMute(boolean m) {
+        Live l = act.live;
+        if (l != null) l.setMute(m);
+    }
+
+    @JavascriptInterface
+    public void liveText(String t) {
+        Live l = act.live;
+        if (l != null) l.text(t);
+    }
+
+    @JavascriptInterface
+    public void liveImage(String b64) {
+        Live l = act.live;
+        if (l != null) l.image(b64);
+    }
+
+    /** Pasa un texto a otra app instalada (Claude, Gemini). Si no está, ofrece elegir. */
+    @JavascriptInterface
+    public void sendTo(String pkg, String text) {
+        copyText(text);
+        final Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, text);
+        act.runOnUiThread(() -> {
+            try {
+                act.startActivity(new Intent(send).setPackage(pkg));
+            } catch (Exception e) {
+                act.startActivity(Intent.createChooser(send, "Enviar a…"));
+            }
+        });
+    }
+
+    @JavascriptInterface
     public void listen() {
         act.listen();
     }

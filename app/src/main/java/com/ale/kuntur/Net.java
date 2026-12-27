@@ -15,12 +15,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Habla con Claude y con Gemini. También busca fotos libres. No puede conectarse a ningún otro sitio. */
+/** Habla con Gemini. También busca fotos libres. No puede conectarse a ningún otro sitio. */
 final class Net {
-    private static final String CLAUDE = "api.anthropic.com";
     private static final String GEMINI = "generativelanguage.googleapis.com";
     /** Bancos de fotos libres: no llevan llave. */
-    private static final String PHOTOS = "commons.wikimedia.org upload.wikimedia.org api.openverse.org";
+    private static final String PHOTOS = "commons.wikimedia.org upload.wikimedia.org api.openverse.org es.wikipedia.org";
 
     private final MainActivity act;
     private final ExecutorService pool = Executors.newCachedThreadPool();
@@ -45,10 +44,9 @@ final class Net {
         HttpURLConnection c = null;
         try {
             URL u = new URL(url);
-            boolean claude = CLAUDE.equals(u.getHost());
             boolean gemini = GEMINI.equals(u.getHost());
             boolean photos = Arrays.asList(PHOTOS.split(" ")).contains(u.getHost());
-            if (!"https".equals(u.getProtocol()) || !(claude || gemini || photos))
+            if (!"https".equals(u.getProtocol()) || !(gemini || photos))
                 throw new Exception("Dirección no permitida");
             c = (HttpURLConnection) u.openConnection();
             live.put(id, c);
@@ -56,10 +54,7 @@ final class Net {
             c.setConnectTimeout(30000);
             c.setReadTimeout(600000);
             c.setRequestProperty("Content-Type", "application/json");
-            if (claude) {
-                c.setRequestProperty("x-api-key", Keys.get(act, "claude"));
-                c.setRequestProperty("anthropic-version", "2023-06-01");
-            } else if (gemini) {
+            if (gemini) {
                 c.setRequestProperty("x-goog-api-key", Keys.get(act, "gemini"));
             } else {
                 c.setRequestProperty("User-Agent", "KunturApp/1.0 (app personal Android; https://github.com/aLEhua-dot/LUNITA)");
