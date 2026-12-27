@@ -1,0 +1,27 @@
+name: Construir APK de Kuntur
+on:
+  push:
+    branches: [kuntur]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle assembleRelease --no-daemon --stacktrace
+      - run: cp app/build/outputs/apk/release/app-release.apk Kuntur.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Kuntur-apk, path: Kuntur.apk }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kuntur-v1.${{ github.run_number }}
+          target_commitish: kuntur
+          name: Kuntur v1.${{ github.run_number }}
+          body: APK de Kuntur, el asistente personal, listo para instalar en Android.
+          files: Kuntur.apk
+          make_latest: false

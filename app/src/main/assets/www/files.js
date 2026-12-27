@@ -1,0 +1,39 @@
+'use strict';
+// Lee lo que se adjunta: fotos, PDF, Word, Excel, PowerPoint, texto y videos.
+const MAXFILES=40, MAXTEXT=400000;
+const TXT=/\.(txt|md|csv|tsv|json|xml|html?|css|js|ts|py|java|kt|c|cpp|h|cs|php|sql|yml|yaml|srt|vtt|log|tex|ini|r|m)$/i;
+const loadImg=blob=>new Promise((ok,no)=>{const u=URL.createObjectURL(blob),i=new Image;i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=()=>{URL.revokeObjectURL(u);no(Error('No pude abrir esa imagen'))};i.src=u});
+const toBlob=(c,t,q)=>new Promise(ok=>c.toBlob(ok,t,q));
+async function shrink(blob,max=1568){const i=await loadImg(blob),k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));
+  if(k===1&&blob.size<9e5&&/image\/(png|jpeg|webp)/.test(blob.type))return blob;
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return toBlob(c,'image/jpeg',.87)}
+async function frames(blob,n=8){const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+  const ev=(e,ms=9000)=>new Promise((ok,no)=>{v.addEventListener(e,ok,{once:true});v.addEventListener('error',()=>no(Error('No pude abrir ese video')),{once:true});setTimeout(()=>no(Error('El video tardó demasiado en abrir')),ms)});
+  try{if(v.readyState<2)await ev('loadeddata',15000);const dur=isFinite(v.duration)?v.duration:0,out=[];const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;
+    for(let i=0;i<n;i++){const t=dur*(i+.5)/n;const s=ev('seeked');v.currentTime=t;await s;c.getContext('2d').drawImage(v,0,0,c.width,c.height);out.push(await toBlob(c,'image/jpeg',.75))}
+    return{dur,out}}finally{URL.revokeObjectURL(u);v.removeAttribute('src')}}
+const xml=s=>new DOMParser().parseFromString(s,'application/xml');
+async function office(blob,name){const z=await JSZip.loadAsync(blob),rd=p=>z.file(p)?.async('string'),num=p=>+(p.match(/(\d+)\.xml$/)||[])[1];
+  const tags=(d,t)=>[...d.getElementsByTagNameNS('*',t)];
+  if(/\.docx$/i.test(name)){const d=xml(await rd('word/document.xml'));return tags(d,'p').map(p=>[...p.getElementsByTagNameNS('*','*')].map(e=>e.localName==='t'?e.textContent:e.localName==='tab'?'\t':e.localName==='br'?'\n':'').join('')).join('\n')}
+  if(/\.pptx$/i.test(name)){const f=Object.keys(z.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a,b)=>num(a)-num(b));let o='';for(const p of f)o+=`\n--- Diapositiva ${num(p)} ---\n`+tags(xml(await rd(p)),'p').map(q=>tags(q,'t').map(t=>t.textContent).join('')).filter(Boolean).join('\n');return o}
+  if(/\.xlsx$/i.test(name)){const ss=await rd('xl/sharedStrings.xml'),sh=ss?tags(xml(ss),'si').map(s=>tags(s,'t').map(t=>t.textContent).join('')):[];
+    const names=tags(xml(await rd('xl/workbook.xml')),'sheet').map(s=>s.getAttribute('name'));const f=Object.keys(z.files).filter(p=>/^xl\/worksheets\/sheet\d+\.xml$/.test(p)).sort((a,b)=>num(a)-num(b));let o='';
+    for(const[i,p]of f.entries()){o+=`\n--- Hoja ${names[i]||i+1} ---\n`;for(const r of tags(xml(await rd(p)),'row')){o+=tags(r,'c').map(c=>{const v=tags(c,'v')[0]?.textContent??tags(c,'t').map(t=>t.textContent).join('');return c.getAttribute('r')+'='+(c.getAttribute('t')==='s'?sh[+v]??'':v)}).join(' | ')+'\n';if(o.length>MAXTEXT)return o}}return o}}
+async function addMedia(blob,name,kind){const m={id:uid(),blob,name,kind,t:Date.now()};await DB.put('media',m);return m}
+// Devuelve una referencia ligera; el contenido se arma recién al enviarlo.
+async function intake(f){const n=f.name||'archivo';
+  if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i.test(n)){const m=await addMedia(await shrink(f),n,'image');return{type:'ref',id:m.id,as:'image',name:n}}
+  if(f.size>30*1048576)throw Error('pesa más de 30 MB');
+  if(f.type==='application/pdf'||/\.pdf$/i.test(n)){const m=await addMedia(new Blob([f],{type:'application/pdf'}),n,'pdf');return{type:'ref',id:m.id,as:'pdf',name:n,size:f.size}}
+  if(f.type.startsWith('video/')){const fr=await frames(f),m=await addMedia(f,n,'video'),ids=[];for(const b of fr.out)ids.push((await addMedia(b,'cuadro','frame')).id);return{type:'ref',id:m.id,as:'video',name:n,frames:ids,dur:Math.round(fr.dur*10)/10}}
+  let t;if(/\.(docx|xlsx|pptx)$/i.test(n))t=await office(f,n);else if(f.type.startsWith('text/')||TXT.test(n))t=await f.text();else throw Error('todavía no sé leer ese tipo de archivo');
+  if(!t.trim())throw Error('no encontré texto adentro');
+  const cut=t.length>MAXTEXT;const m=await addMedia(new Blob([t.slice(0,MAXTEXT)],{type:'text/plain'}),n,'text');return{type:'ref',id:m.id,as:'text',name:n,cut}}
+// Convierte una referencia en lo que entiende Claude
+async function expand(r){const m=await DB.get('media',r.id),lab=x=>({type:'text',text:x});if(!m)return[lab(`[El archivo ${r.name} ya no está guardado]`)];
+  const img=async b=>({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}});
+  if(r.as==='image')return[lab(`[Imagen id=${r.id} nombre="${r.name}"]`),await img(m.blob)];
+  if(r.as==='pdf')return[lab(`[PDF "${r.name}"]`),{type:'document',source:{type:'base64',media_type:'application/pdf',data:await b64(m.blob)}}];
+  if(r.as==='text')return[lab(`[Archivo "${r.name}"${r.cut?', recortado porque es muy largo':''}]\n<archivo>\n${await m.blob.text()}\n</archivo>`)];
+  const o=[lab(`[Video id=${r.id} nombre="${r.name}" dura ${r.dur} s. Solo ves ${r.frames.length} cuadros en orden, no el audio]`)];for(const i of r.frames){const f=await DB.get('media',i);if(f)o.push(await img(f.blob))}return o}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="k_bg">#FFF6E9</color>
+    <color name="k_icon_bg">#1FA6A0</color>
+    <style name="KunturTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/k_bg</item>
+        <item name="android:statusBarColor">@color/k_bg</item>
+        <item name="android:navigationBarColor">@color/k_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#E4572E</item>
+    </style>
+</resources>

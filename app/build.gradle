@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Cada compilación en GitHub sube el número de versión, así el celular acepta la actualización
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.ale.kuntur'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.ale.kuntur'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.${buildNumber}"
+    }
+
+    signingConfigs {
+        release {
+            // Llave fija: NO la cambies, o el celular no dejará actualizar la app sin borrarla
+            storeFile file('kuntur.jks')
+            storeType 'pkcs12'
+            storePassword '6600222f1c2cf5de89692f31'
+            keyAlias 'kuntur'
+            keyPassword '6600222f1c2cf5de89692f31'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
