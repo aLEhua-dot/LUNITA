@@ -17,7 +17,6 @@ import android.webkit.JavascriptInterface;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
-import java.util.ArrayList;
 
 /** Lo que la página puede pedirle al celular: guardar, compartir, copiar, colores y avisos. */
 public class Bridge {
@@ -108,8 +107,8 @@ public class Bridge {
     }
 
     @JavascriptInterface
-    public void liveStart(String system, boolean half, String tools) {
-        act.startLive(system, half, tools);
+    public void liveStart(boolean offline) {
+        act.startLive(offline);
     }
 
     @JavascriptInterface
@@ -124,21 +123,73 @@ public class Bridge {
     }
 
     @JavascriptInterface
-    public void liveText(String t) {
+    public void liveHold(boolean h) {
         Live l = act.live;
-        if (l != null) l.text(t);
+        if (l != null) l.setHold(h);
+    }
+
+    /** Dice una frase; las siguientes se encolan. Al terminar todas avisa con __live('spoken'). */
+    @JavascriptInterface
+    public void speakAdd(String text, boolean first) {
+        act.speakAdd(text, first);
     }
 
     @JavascriptInterface
-    public void liveImage(String b64) {
-        Live l = act.live;
-        if (l != null) l.image(b64);
+    public void httpRaw(String id, String url, String type, String data) {
+        act.net.form(id, url, data);
     }
 
     @JavascriptInterface
-    public void liveTool(String id, String name, String result) {
-        Live l = act.live;
-        if (l != null) l.tool(id, name, result);
+    public String localState() {
+        return Local.state(act);
+    }
+
+    @JavascriptInterface
+    public int ram() {
+        return Local.ram(act);
+    }
+
+    @JavascriptInterface
+    public void localDownload() {
+        Local.download(act);
+    }
+
+    @JavascriptInterface
+    public void localDelete() {
+        Local.delete(act);
+    }
+
+    @JavascriptInterface
+    public void localAsk(String id, String system, String history, String text, String image) {
+        Local.ask(act, id, system, history, text, image);
+    }
+
+    @JavascriptInterface
+    public void localStop() {
+        Local.stop();
+    }
+
+    /** Abre otra app para que la persona termine la acción allá. */
+    @JavascriptInterface
+    public void openIn(String what, String text, String detail, double from, double to) {
+        final Intent i;
+        if (what.equals("calendario")) {
+            i = new Intent(Intent.ACTION_INSERT).setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                    .putExtra("title", text).putExtra("description", detail);
+            if (from > 0) i.putExtra("beginTime", (long) from).putExtra("endTime", (long) (to > from ? to : from + 3600000));
+        } else if (what.equals("mapa")) {
+            i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(text)));
+        } else if (what.equals("web") && text.startsWith("https://")) {
+            i = new Intent(Intent.ACTION_VIEW, Uri.parse(text));
+        } else {
+            shareText(text);
+            return;
+        }
+        act.runOnUiThread(() -> {
+            try {
+                act.startActivity(i);
+            } catch (Exception ignored) { }
+        });
     }
 
     @JavascriptInterface
@@ -160,59 +211,6 @@ public class Bridge {
         act.runOnUiThread(() -> act.startActivity(new Intent(act, ArtifactActivity.class)));
     }
 
-    /** Manda un texto con archivos [{name, mime, data}] a otra app, por ejemplo Claude. */
-    @JavascriptInterface
-    public void sendFiles(String pkg, String text, String json) {
-        try {
-            final ArrayList<Uri> uris = new ArrayList<>();
-            org.json.JSONArray a = new org.json.JSONArray(json);
-            for (int i = 0; i < a.length(); i++) {
-                org.json.JSONObject o = a.getJSONObject(i);
-                Uri u = write(o.getString("name"), Base64.decode(o.getString("data"), Base64.DEFAULT), o.getString("mime"));
-                if (u != null) uris.add(u);
-            }
-            if (uris.isEmpty()) {
-                sendTo(pkg, text);
-                return;
-            }
-            copyText(text);
-            final Intent send = new Intent(uris.size() > 1 ? Intent.ACTION_SEND_MULTIPLE : Intent.ACTION_SEND);
-            send.setType(uris.size() > 1 ? "*/*" : a.getJSONObject(0).getString("mime"));
-            if (uris.size() > 1) send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
-            else send.putExtra(Intent.EXTRA_STREAM, uris.get(0));
-            send.putExtra(Intent.EXTRA_TEXT, text);
-            ClipData clip = ClipData.newRawUri("", uris.get(0));
-            for (int i = 1; i < uris.size(); i++) clip.addItem(new ClipData.Item(uris.get(i)));
-            send.setClipData(clip);
-            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            act.runOnUiThread(() -> {
-                try {
-                    act.startActivity(new Intent(send).setPackage(pkg));
-                } catch (Exception e) {
-                    act.startActivity(Intent.createChooser(send, "Enviar a…"));
-                }
-            });
-        } catch (Exception e) {
-            sendTo(pkg, text);
-        }
-    }
-
-    /** Pasa un texto a otra app instalada (Claude, Gemini). Si no está, ofrece elegir. */
-    @JavascriptInterface
-    public void sendTo(String pkg, String text) {
-        copyText(text);
-        final Intent send = new Intent(Intent.ACTION_SEND);
-        send.setType("text/plain");
-        send.putExtra(Intent.EXTRA_TEXT, text);
-        act.runOnUiThread(() -> {
-            try {
-                act.startActivity(new Intent(send).setPackage(pkg));
-            } catch (Exception e) {
-                act.startActivity(Intent.createChooser(send, "Enviar a…"));
-            }
-        });
-    }
-
     @JavascriptInterface
     public void listen() {
         act.listen();
@@ -225,7 +223,7 @@ public class Bridge {
 
     @JavascriptInterface
     public void hush() {
-        act.speak("");
+        act.hush();
     }
 
     /** Abre la pantalla de imprimir de Android, donde se elige "Guardar como PDF". */

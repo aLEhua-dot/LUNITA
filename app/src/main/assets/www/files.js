@@ -32,11 +32,10 @@ async function intake(f){const n=f.name||'archivo';
   if(!t.trim())throw Error('no encontré texto adentro');
   const cut=t.length>MAXTEXT;const m=await addMedia(new Blob([t.slice(0,MAXTEXT)],{type:'text/plain'}),n,'text');return{type:'ref',id:m.id,as:'text',name:n,cut}}
 // Convierte una referencia en lo que entiende el modelo
-async function expand(r){const m=await DB.get('media',r.id);if(!m)return[{text:`[El archivo ${r.name} ya no está guardado]`}];
-  const bin=async(b,t)=>({inlineData:{mimeType:t||b.type||'image/jpeg',data:await b64(b)}});
-  if(r.as==='image')return[{text:`[Imagen id=${r.id} nombre="${r.name}"]`},await bin(m.blob)];
-  if(r.as==='libro'){const i=m.toc?.length?'ÍNDICE:\n'+m.toc.join('\n'):m.scan?'':'PRIMERAS PÁGINAS:\n'+m.pages.slice(0,8).join('\n').slice(0,6000);return[{text:`[Libro "${r.name}" id=${r.id}, ${m.pages.length} páginas${m.scan?', escaneado (míralo como imagen con leer_libro)':''}. No lo tienes completo: usa leer_libro para buscar temas y leer las páginas antes de responder, y cita la página.]\n${i}`}]}
-  if(r.as==='pdf')return[{text:`[PDF "${r.name}"]`},await bin(m.blob,'application/pdf')];
-  if(r.as==='text')return[{text:`[Archivo "${r.name}"${r.cut?', recortado porque es muy largo':''}]\n<archivo>\n${await m.blob.text()}\n</archivo>`}];
-  if(m.blob.size<9e6)return[{text:`[Video "${r.name}", ${r.dur} s]`},await bin(m.blob)];
-  const o=[{text:`[Video "${r.name}" dura ${r.dur} s. Solo ves ${r.frames.length} cuadros en orden, no el audio]`}];for(const i of r.frames){const f=await DB.get('media',i);if(f)o.push(await bin(f.blob))}return o}
+async function expand(r){const m=await DB.get('media',r.id),T=t=>({type:'text',text:t});if(!m)return[T(`[El archivo ${r.name} ya no está guardado]`)];
+  const im=async b=>({type:'image_url',image_url:{url:'data:'+(b.type||'image/jpeg')+';base64,'+await b64(b)}});
+  if(r.as==='image')return[T(`[Imagen id=${r.id} nombre="${r.name}"]`),await im(m.blob)];
+  if(r.as==='text')return[T(`[Archivo "${r.name}"${r.cut?', recortado porque es muy largo':''}]\n<archivo>\n${await m.blob.text()}\n</archivo>`)];
+  if(r.as==='libro'){const i=m.toc?.length?'ÍNDICE:\n'+m.toc.join('\n').slice(0,3500):m.scan?'':'PRIMERAS PÁGINAS:\n'+m.pages.slice(0,6).join('\n').slice(0,3000);return[T(`[Libro "${r.name}" id=${r.id}, ${m.pages.length} páginas${m.scan?', escaneado (míralo como imagen con leer_libro)':''}. No lo tienes completo: usa leer_libro para buscar temas y leer páginas antes de responder, y cita la página.]\n${i}`)]}
+  if(r.as==='pdf'){if(!m.scan)return[T(`[PDF "${r.name}" id=${r.id}, ${m.pages.length} páginas. Si necesitas ver figuras o ejercicios con dibujo, usa leer_libro con ver=true]\n<archivo>\n${m.pages.map((t,i)=>`--- pág. ${i+1} ---\n${t}`).join('\n').slice(0,150000)}\n</archivo>`)];const o=[T(`[PDF escaneado "${r.name}" id=${r.id}, ${m.pages.length} páginas; ves las primeras ${Math.min(6,m.pages.length)}. Para las demás, leer_libro]`)];for(let p=1;p<=Math.min(6,m.pages.length);p++)o.push(await im(await pageImage(m.id,m.blob,p,1200)));return o}
+  const o=[T(`[Video "${r.name}" dura ${r.dur} s. Ves ${r.frames.length} cuadros en orden, no el audio]`)];for(const i of r.frames){const f=await DB.get('media',i);if(f)o.push(await im(f.blob))}return o}

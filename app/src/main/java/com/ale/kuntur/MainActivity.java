@@ -11,6 +11,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.OpenableColumns;
@@ -53,19 +55,18 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private TextToSpeech tts;
     private boolean ttsReady;
-    private String pendingSpeech = "";
     Net net;
     volatile Live live;
     volatile String shared = "";
-    private String liveSystem;
-    private boolean liveHalf;
-    private String liveTools = "";
+    private boolean liveOffline;
+    private int toSay;
+    private final Handler main = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         net = new Net(this);
-        Keys.set(this, "claude", ""); // la versión anterior la pedía; ya no se usa
+        Keys.set(this, "gemini", ""); // las versiones anteriores la pedían; ya no se usa
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#FFF6E9"));
         setContentView(web);
@@ -204,42 +205,79 @@ public class MainActivity extends Activity {
         receive(it);
     }
 
+    void later(Runnable r, long ms) {
+        main.postDelayed(r, ms);
+    }
+
+    /** Prepara la voz del celular y luego ejecuta la acción. */
+    private void voice(Runnable go, Runnable fail) {
+        if (tts != null && ttsReady) {
+            go.run();
+            return;
+        }
+        if (tts != null) tts.shutdown();
+        tts = new TextToSpeech(this, st -> {
+            ttsReady = st == TextToSpeech.SUCCESS;
+            if (!ttsReady) {
+                fail.run();
+                return;
+            }
+            Locale l = Locale.getDefault();
+            tts.setLanguage("es".equals(l.getLanguage()) ? l : new Locale("es"));
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override
+                public void onStart(String u) { }
+
+                @Override
+                public void onDone(String u) {
+                    if (u.startsWith("f")) net(u.substring(1), "done", "200");
+                    if (u.startsWith("l")) said();
+                }
+
+                @Override
+                public void onError(String u) {
+                    if (u.startsWith("f")) net(u.substring(1), "error", "voz");
+                    if (u.startsWith("l")) said();
+                }
+            });
+            go.run();
+        });
+    }
+
+    private void said() {
+        runOnUiThread(() -> {
+            if (toSay > 0 && --toSay == 0) live("spoken", "");
+        });
+    }
+
+    void speakAdd(final String text, final boolean first) {
+        runOnUiThread(() -> voice(() -> {
+            if (first) {
+                tts.stop();
+                toSay = 0;
+            }
+            if (text.trim().isEmpty()) {
+                if (toSay == 0) live("spoken", "");
+                return;
+            }
+            toSay++;
+            if (tts.speak(text, TextToSpeech.QUEUE_ADD, null, "l" + System.nanoTime()) != TextToSpeech.SUCCESS) said();
+        }, () -> live("spoken", "")));
+    }
+
+    void hush() {
+        runOnUiThread(() -> {
+            toSay = 0;
+            if (tts != null) tts.stop();
+        });
+    }
+
     /** Graba una frase con la voz del celular en un archivo de audio. */
     void ttsFile(final String id, final String text) {
-        runOnUiThread(() -> {
-            Runnable go = () -> {
-                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                    @Override
-                    public void onStart(String u) { }
-
-                    @Override
-                    public void onDone(String u) {
-                        if (u.startsWith("f")) net(u.substring(1), "done", "200");
-                    }
-
-                    @Override
-                    public void onError(String u) {
-                        if (u.startsWith("f")) net(u.substring(1), "error", "voz");
-                    }
-                });
-                if (tts.synthesizeToFile(text, new Bundle(), new File(getCacheDir(), "r-" + id), "f" + id)
-                        != TextToSpeech.SUCCESS) net(id, "error", "voz");
-            };
-            if (tts != null && ttsReady) go.run();
-            else {
-                if (tts != null) tts.shutdown();
-                tts = new TextToSpeech(this, st -> {
-                    ttsReady = st == TextToSpeech.SUCCESS;
-                    if (!ttsReady) {
-                        net(id, "error", "voz");
-                        return;
-                    }
-                    Locale l = Locale.getDefault();
-                    tts.setLanguage("es".equals(l.getLanguage()) ? l : new Locale("es"));
-                    go.run();
-                });
-            }
-        });
+        runOnUiThread(() -> voice(() -> {
+            if (tts.synthesizeToFile(text, new Bundle(), new File(getCacheDir(), "r-" + id), "f" + id)
+                    != TextToSpeech.SUCCESS) net(id, "error", "voz");
+        }, () -> net(id, "error", "voz")));
     }
 
     private static String mime(String p) {
@@ -265,18 +303,16 @@ public class MainActivity extends Activity {
         js("window.__live&&__live('" + type + "'," + JSONObject.quote(data) + ")");
     }
 
-    void startLive(String system, boolean half, String tools) {
+    void startLive(boolean offline) {
         runOnUiThread(() -> {
-            liveSystem = system;
-            liveHalf = half;
-            liveTools = tools;
+            liveOffline = offline;
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8);
                 return;
             }
             stopLive();
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            live = new Live(this, system, half, tools);
+            live = new Live(this, offline);
             live.start();
         });
     }
@@ -293,8 +329,8 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] res) {
         super.onRequestPermissionsResult(code, names, res);
-        if (code != 8 || liveSystem == null) return;
-        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startLive(liveSystem, liveHalf, liveTools);
+        if (code != 8) return;
+        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startLive(liveOffline);
         else live("error", "mic");
     }
 
@@ -313,40 +349,19 @@ public class MainActivity extends Activity {
     }
 
     void speak(final String text) {
-        runOnUiThread(() -> {
-            if (tts != null) tts.stop();
-            if (text.isEmpty()) {
-                pendingSpeech = "";
-                return;
+        runOnUiThread(() -> voice(() -> {
+            tts.stop();
+            String t = text;
+            while (!t.isEmpty()) {
+                int cut = Math.min(3000, t.length());
+                if (cut < t.length()) {
+                    int dot = t.lastIndexOf('.', cut);
+                    if (dot > 500) cut = dot + 1;
+                }
+                tts.speak(t.substring(0, cut), TextToSpeech.QUEUE_ADD, null, "k" + t.length());
+                t = t.substring(cut);
             }
-            pendingSpeech = text;
-            if (tts == null) {
-                tts = new TextToSpeech(this, st -> {
-                    ttsReady = st == TextToSpeech.SUCCESS;
-                    if (ttsReady) {
-                        Locale l = Locale.getDefault();
-                        tts.setLanguage("es".equals(l.getLanguage()) ? l : new Locale("es"));
-                        say();
-                    }
-                });
-            } else if (ttsReady) {
-                say();
-            }
-        });
-    }
-
-    private void say() {
-        String t = pendingSpeech;
-        pendingSpeech = "";
-        while (!t.isEmpty()) {
-            int cut = Math.min(3000, t.length());
-            if (cut < t.length()) {
-                int dot = t.lastIndexOf('.', cut);
-                if (dot > 500) cut = dot + 1;
-            }
-            tts.speak(t.substring(0, cut), TextToSpeech.QUEUE_ADD, null, "k" + t.length());
-            t = t.substring(cut);
-        }
+        }, () -> js("window.toast&&toast('Tu celular no tiene voz instalada')")));
     }
 
     void printHtml(final String title, final String html) {
